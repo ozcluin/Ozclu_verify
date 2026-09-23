@@ -273,6 +273,47 @@ const ENDPOINTS: EndpointDoc[] = [
     }
   },
   {
+    id: "philippines-court",
+    category: "verify",
+    method: "POST",
+    path: "/api/v1/external/verify/philippines-court",
+    name: "Philippines Court of Appeals Check",
+    description: "Searches Court of Appeals case records across CA Manila, CA Visayas, and CA Mindanao stations.",
+    requestBody: {
+      candidateName: "Juan Dela Cruz",
+      candidateDob: "1990-06-15",
+      station: "all",
+      caseNo: ""
+    },
+    responseExample: {
+      success: true,
+      requestId: "PHC070926-0001",
+      status: "processing",
+      message: "Philippines Court of Appeals check initiated. Results will be available via the status endpoint."
+    }
+  },
+  {
+    id: "singapore-court",
+    category: "verify",
+    method: "POST",
+    path: "/api/v1/external/verify/singapore-court",
+    name: "Singapore Court Check",
+    description: "Searches Singapore Judiciary hearing lists & judgments across Supreme Court, State Courts, and Family Justice Courts.",
+    requestBody: {
+      candidateName: "Tan Wei Lin",
+      court: "Supreme Court",
+      hearingType: "",
+      judgeName: "",
+      lawFirm: ""
+    },
+    responseExample: {
+      success: true,
+      requestId: "SGC070926-0001",
+      status: "processing",
+      message: "Singapore Court check initiated. Results will be available via the status endpoint."
+    }
+  },
+  {
     id: "status",
     category: "retrieve",
     method: "GET",
@@ -298,7 +339,7 @@ const ENDPOINTS: EndpointDoc[] = [
     category: "retrieve",
     method: "GET",
     path: "/api/v1/external/report/{requestId}",
-    name: "Download Completed Report",
+    name: "Download Completed Report (JSON)",
     description: "Fetches full sanitized verification report data once the check has reached Completed status.",
     responseExample: {
       success: true,
@@ -316,7 +357,22 @@ const ENDPOINTS: EndpointDoc[] = [
         digilockerAadhaar: "XXXXXXXX9481",
         digilockerPan: "XXXXX4829X",
         hasPhoto: true
-      }
+      },
+      reportUrl: "https://verify.ozclu.in/client/report/ACM040926-0001",
+      pdfUrl: "https://verify.ozclu.in/api/v1/external/report/ACM040926-0001/pdf"
+    }
+  },
+  {
+    id: "pdf-report",
+    category: "retrieve",
+    method: "GET",
+    path: "/api/v1/external/report/{requestId}/pdf",
+    name: "Download Report as PDF (HTML)",
+    description: "Download the completed verification report as a print-ready self-contained HTML document.",
+    responseExample: {
+      contentType: "text/html; charset=utf-8",
+      contentDisposition: "attachment; filename=\"report-ACM040926-0001.html\"",
+      body: "<!DOCTYPE html><html>... (full printable report) ...</html>"
     }
   },
   {
@@ -382,7 +438,7 @@ export default function ApiDocsPage() {
 
         <div className="flex items-center gap-3">
           <Link
-            href="/client/verifiers?tab=api"
+            href="/client/api-settings"
             className="px-4 py-1.5 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 text-xs font-semibold flex items-center gap-1.5 transition-colors"
           >
             <Key className="w-3.5 h-3.5" />

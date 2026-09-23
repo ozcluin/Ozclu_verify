@@ -187,36 +187,77 @@ function DigitalAddressReportContent() {
             <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 mb-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
               <div>
                 <span className="text-slate-400 font-bold uppercase text-[8.5px] block">Candidate Name</span>
-                <span className="font-bold text-slate-800 text-xs">{verification.name || "-"}</span>
+                <span className="font-bold text-slate-800 text-xs">{verification.name || (davData as any).fullName || "-"}</span>
               </div>
               <div>
                 <span className="text-slate-400 font-bold uppercase text-[8.5px] block">Email ID</span>
-                <span className="font-semibold text-slate-700 text-xs">{verification.email || "-"}</span>
+                <span className="font-semibold text-slate-700 text-xs">{verification.email || (davData as any).email || "-"}</span>
+              </div>
+              <div>
+                <span className="text-slate-400 font-bold uppercase text-[8.5px] block">Phone Number</span>
+                <span className="font-semibold text-slate-800 text-xs">{verification.phone || (davData as any).phone || "-"}</span>
               </div>
               <div>
                 <span className="text-slate-400 font-bold uppercase text-[8.5px] block">Requesting Org</span>
                 <span className="font-bold text-slate-800 text-xs">{verification.requestingOrgName || verification.orgName || "-"}</span>
               </div>
               <div>
-                <span className="text-slate-400 font-bold uppercase text-[8.5px] block">Verification Status</span>
-                <span className="inline-block px-2 py-0.5 rounded-full text-[9.5px] font-extrabold uppercase bg-emerald-100 text-emerald-800 border border-emerald-300">
-                  {verification.status || "Completed"}
+                <span className="text-slate-400 font-bold uppercase text-[8.5px] block">Primary Emergency Contact</span>
+                <span className="font-semibold text-slate-800 text-xs">
+                  {verification.emergencyContactRelation || (davData as any).emergencyContact || "-"}
                 </span>
               </div>
-              <div className="col-span-2 sm:col-span-4 border-t border-slate-200 pt-2.5">
-                <span className="text-slate-400 font-bold uppercase text-[8.5px] block">Declared Residential Address</span>
-                <span className="font-semibold text-slate-800 text-xs leading-snug">{verification.candidateAddress || "N/A"}</span>
+              <div>
+                <span className="text-slate-400 font-bold uppercase text-[8.5px] block">Primary Emergency Phone</span>
+                <span className="font-semibold text-slate-800 text-xs">{verification.emergencyContactPhone || (davData as any).emergencyContactPhone || "-"}</span>
               </div>
+              {(verification.secondaryEmergencyContactRelation || (davData as any).secondaryEmergencyContact) && (
+                <>
+                  <div>
+                    <span className="text-slate-400 font-bold uppercase text-[8.5px] block">Secondary Emergency Contact</span>
+                    <span className="font-semibold text-slate-800 text-xs">
+                      {verification.secondaryEmergencyContactRelation || (davData as any).secondaryEmergencyContact}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 font-bold uppercase text-[8.5px] block">Secondary Emergency Phone</span>
+                    <span className="font-semibold text-slate-800 text-xs">{verification.secondaryEmergencyContactPhone || (davData as any).secondaryEmergencyContactPhone || "-"}</span>
+                  </div>
+                </>
+              )}
+              <div className="col-span-2">
+                <span className="text-slate-400 font-bold uppercase text-[8.5px] block">Verification Status</span>
+                <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
+                  <span className="inline-block px-2 py-0.5 rounded-full text-[9.5px] font-extrabold uppercase bg-emerald-100 text-emerald-800 border border-emerald-300">
+                    {verification.status || "Completed"}
+                  </span>
+                  {(verification.digitalVerificationLiveCandidateResponse || (verification as any).liveCandidateResponse) && (
+                    <span className="inline-block px-2 py-0.5 rounded-full text-[9.5px] font-extrabold uppercase bg-cyan-100 text-cyan-800 border border-cyan-300">
+                      Live Response Recorded ✓
+                    </span>
+                  )}
+                </div>
+              </div>
+              <div className="col-span-2 sm:col-span-4 border-t border-slate-200 pt-2.5">
+                <span className="text-slate-400 font-bold uppercase text-[8.5px] block">Current Residential Address</span>
+                <span className="font-semibold text-slate-800 text-xs leading-snug">{verification.candidateAddress || (davData as any).currentAddress || "N/A"}</span>
+              </div>
+              {(verification.permanentAddress || (davData as any).permanentAddress) && (
+                <div className="col-span-2 sm:col-span-4 border-t border-slate-200 pt-2">
+                  <span className="text-slate-400 font-bold uppercase text-[8.5px] block">Permanent Address</span>
+                  <span className="font-semibold text-slate-800 text-xs leading-snug">{verification.permanentAddress || (davData as any).permanentAddress}</span>
+                </div>
+              )}
             </div>
 
             {/* Captured Images Section */}
             <div className="mb-4">
               <h3 className="text-xs font-black text-slate-800 uppercase tracking-wider border-b border-slate-200 pb-1.5 mb-3 flex items-center justify-between">
                 <span>Geo-Tagged Watermarked Photos</span>
-                <span className="text-[9.5px] font-bold text-cyan-700 bg-cyan-50 border border-cyan-200 px-2 py-0.5 rounded">Ozclu Watermark Verified</span>
+                <span className="text-[9.5px] font-bold text-cyan-700 bg-cyan-50 border border-cyan-200 px-2 py-0.5 rounded">AH Secure Watermark Verified</span>
               </h3>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className={`grid ${davData.houseImage ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1 max-w-lg mx-auto"} gap-4`}>
                 {/* Selfie Photo */}
                 <div className="border border-slate-200 rounded-xl p-2.5 bg-slate-50 flex flex-col gap-1.5">
                   <div className="flex justify-between items-center text-xs font-bold text-slate-800">
@@ -224,7 +265,7 @@ function DigitalAddressReportContent() {
                     <span className="text-[9.5px] text-slate-500 font-mono">Front Camera</span>
                   </div>
                   {davData.selfieImage ? (
-                    <img src={davData.selfieImage} alt="Candidate Selfie" className="w-full aspect-[16/9] max-h-[160px] object-cover rounded-lg border border-slate-300 shadow-xs" />
+                    <img src={davData.selfieImage} alt="Candidate Selfie" className="w-full aspect-[16/9] max-h-[170px] object-cover rounded-lg border border-slate-300 shadow-xs" />
                   ) : (
                     <div className="w-full aspect-[16/9] max-h-[160px] bg-slate-200 rounded-lg flex items-center justify-center text-xs text-slate-500">No Image Captured</div>
                   )}
@@ -250,38 +291,36 @@ function DigitalAddressReportContent() {
                   </div>
                 </div>
 
-                {/* House Photo */}
-                <div className="border border-slate-200 rounded-xl p-2.5 bg-slate-50 flex flex-col gap-1.5">
-                  <div className="flex justify-between items-center text-xs font-bold text-slate-800">
-                    <span>2. House Exterior</span>
-                    <span className="text-[9.5px] text-slate-500 font-mono">Rear Camera</span>
+                {/* House Photo (if present in record) */}
+                {davData.houseImage && (
+                  <div className="border border-slate-200 rounded-xl p-2.5 bg-slate-50 flex flex-col gap-1.5">
+                    <div className="flex justify-between items-center text-xs font-bold text-slate-800">
+                      <span>2. House Exterior</span>
+                      <span className="text-[9.5px] text-slate-500 font-mono">Rear Camera</span>
+                    </div>
+                    <img src={davData.houseImage} alt="House Exterior" className="w-full aspect-[16/9] max-h-[170px] object-cover rounded-lg border border-slate-300 shadow-xs" />
+                    <div className="text-[10px] font-mono text-slate-600 bg-white p-2 rounded-md border border-slate-200 space-y-0.5">
+                      <p className="font-bold text-slate-800">📍 Lat: {davData.houseGeoLat ? davData.houseGeoLat.toFixed(6) : "-"}, Lng: {davData.houseGeoLng ? davData.houseGeoLng.toFixed(6) : "-"}</p>
+                      <p className="text-slate-500">🕒 {formatDate(davData.houseTimestamp)} | Acc: ±{davData.houseGeoAccuracy ? Math.round(davData.houseGeoAccuracy) : "-"}m</p>
+                      {davData.houseGeoLat && (
+                        <div className="pt-0.5">
+                          <a
+                            href={`https://www.google.com/maps?q=${davData.houseGeoLat},${davData.houseGeoLng}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 bg-cyan-700 hover:bg-cyan-800 text-white font-bold text-[10px] rounded shadow-2xs transition-all cursor-pointer no-underline"
+                          >
+                            <span>🗺️ View Location on Google Maps</span>
+                            <span className="text-[9px]">↗</span>
+                          </a>
+                          <span className="hidden print:block text-[8px] text-slate-500 font-mono mt-0.5 break-all">
+                            https://www.google.com/maps?q={davData.houseGeoLat},{davData.houseGeoLng}
+                          </span>
+                        </div>
+                      )}
+                    </div>
                   </div>
-                  {davData.houseImage ? (
-                    <img src={davData.houseImage} alt="House Exterior" className="w-full aspect-[16/9] max-h-[160px] object-cover rounded-lg border border-slate-300 shadow-xs" />
-                  ) : (
-                    <div className="w-full aspect-[16/9] max-h-[160px] bg-slate-200 rounded-lg flex items-center justify-center text-xs text-slate-500">No Image Captured</div>
-                  )}
-                  <div className="text-[10px] font-mono text-slate-600 bg-white p-2 rounded-md border border-slate-200 space-y-0.5">
-                    <p className="font-bold text-slate-800">📍 Lat: {davData.houseGeoLat ? davData.houseGeoLat.toFixed(6) : "-"}, Lng: {davData.houseGeoLng ? davData.houseGeoLng.toFixed(6) : "-"}</p>
-                    <p className="text-slate-500">🕒 {formatDate(davData.houseTimestamp)} | Acc: ±{davData.houseGeoAccuracy ? Math.round(davData.houseGeoAccuracy) : "-"}m</p>
-                    {davData.houseGeoLat && (
-                      <div className="pt-0.5">
-                        <a
-                          href={`https://www.google.com/maps?q=${davData.houseGeoLat},${davData.houseGeoLng}`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1 px-2.5 py-1 bg-cyan-700 hover:bg-cyan-800 text-white font-bold text-[10px] rounded shadow-2xs transition-all cursor-pointer no-underline"
-                        >
-                          <span>🗺️ View Location on Google Maps</span>
-                          <span className="text-[9px]">↗</span>
-                        </a>
-                        <span className="hidden print:block text-[8px] text-slate-500 font-mono mt-0.5 break-all">
-                          https://www.google.com/maps?q={davData.houseGeoLat},{davData.houseGeoLng}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                </div>
+                )}
               </div>
             </div>
 
@@ -306,12 +345,12 @@ function DigitalAddressReportContent() {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
                 <div className="bg-white p-2 rounded-lg border border-slate-200">
                   <span className="text-[9px] text-slate-400 font-bold uppercase block">Photo Coordinate Distance</span>
-                  <span className="font-bold text-slate-800 text-xs">{distanceMeters !== null ? `${distanceMeters} meters` : "N/A"}</span>
+                  <span className="font-bold text-slate-800 text-xs">{davData.houseImage && distanceMeters !== null ? `${distanceMeters} meters` : "Single-Point Geotag"}</span>
                 </div>
                 <div className="bg-white p-2 rounded-lg border border-slate-200">
                   <span className="text-[9px] text-slate-400 font-bold uppercase block">Distance Assessment</span>
-                  <span className={`font-bold text-xs ${distanceMeters !== null && distanceMeters < 150 ? "text-emerald-700" : "text-amber-700"}`}>
-                    {distanceMeters !== null && distanceMeters < 150 ? "Verified Co-located" : "Distance Variance Observed"}
+                  <span className={`font-bold text-xs ${!davData.houseImage || (distanceMeters !== null && distanceMeters < 150) ? "text-emerald-700" : "text-amber-700"}`}>
+                    {!davData.houseImage ? "GPS Fix Confirmed" : distanceMeters !== null && distanceMeters < 150 ? "Verified Co-located" : "Distance Variance Observed"}
                   </span>
                 </div>
                 <div className="bg-white p-2 rounded-lg border border-slate-200">

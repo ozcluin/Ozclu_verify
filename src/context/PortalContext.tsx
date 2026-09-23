@@ -39,6 +39,7 @@ export interface Verification {
   completedAt?: Date | string;
   setupUrl?: string;
   skipCandidateLogin?: boolean;
+  phone?: string;
   createdAt?: string;
   country?: string;
   perCheckRate?: number;
@@ -299,7 +300,35 @@ export interface Verification {
   sendToCustomer?: boolean;
   // Digital Address Verification fields
   candidateAddress?: string;
+  currentAddress?: string;
+  permanentAddress?: string;
+  emergencyContactRelation?: string;
+  emergencyContactName?: string;
+  emergencyContactPhone?: string;
+  secondaryEmergencyContactRelation?: string;
+  secondaryEmergencyContactPhone?: string;
+  digitalVerificationLiveCandidateResponse?: any;
+  liveCandidateResponse?: any;
+  digitalAddressDraft?: any;
+  digitalVerificationLiveResponseRecorded?: boolean;
+  digitalVerificationLiveResponseRecordedAt?: string;
   digitalAddressData?: {
+    fullName?: string;
+    email?: string;
+    phone?: string;
+    phoneCode?: string;
+    phoneNumber?: string;
+    emergencyContact?: string;
+    emergencyContactName?: string;
+    emergencyContactPhone?: string;
+    emergencyPhoneCode?: string;
+    emergencyPhoneNumber?: string;
+    secondaryEmergencyContact?: string;
+    secondaryEmergencyContactPhone?: string;
+    secondaryEmergencyPhoneCode?: string;
+    secondaryEmergencyPhoneNumber?: string;
+    currentAddress?: string;
+    permanentAddress?: string;
     selfieImage?: string;
     selfieGeoLat?: number;
     selfieGeoLng?: number;

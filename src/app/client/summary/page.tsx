@@ -39,6 +39,12 @@ import {
   ArrowDown,
   Edit3,
   FileEdit,
+  Phone,
+  Mail,
+  MapPin,
+  Users,
+  Radio,
+  Smartphone,
 } from "lucide-react";
 import CandidateFillModal from "src/app/components/CandidateFillModal";
 import { getCurrencySymbol } from "src/lib/currencies";
@@ -310,6 +316,25 @@ export default function OrderSummaryPage() {
       name: v.name,
       initialData: data,
     });
+  };
+
+  const [liveResponseModalVer, setLiveResponseModalVer] = useState<Verification | null>(null);
+  const [isLoadingLiveResponse, setIsLoadingLiveResponse] = useState(false);
+  const [liveResponseCopied, setLiveResponseCopied] = useState(false);
+
+  const handleOpenLiveResponse = async (v: Verification) => {
+    setLiveResponseModalVer(v);
+    setIsLoadingLiveResponse(true);
+    try {
+      const detail = await fetchVerificationDetail(v.id);
+      if (detail) {
+        setLiveResponseModalVer(detail);
+      }
+    } catch (e) {
+      console.error("Error refreshing live candidate response:", e);
+    } finally {
+      setIsLoadingLiveResponse(false);
+    }
   };
 
   // Check if any searches or quick report generation timers are active
@@ -1298,13 +1323,23 @@ export default function OrderSummaryPage() {
                       <td className="py-3.5 px-2.5 text-right">
                         {(v.type as string) === "digital_address" ? (
                           v.sendToCustomer || v.status === "Completed" ? (
-                            <button
-                              onClick={() => window.open(`/client/digital-address-report?id=${v.id}`, "_blank")}
-                              className="font-bold text-[11px] px-3 py-1.5 rounded-lg bg-[#eaf0e4]/40 text-[#181d16] hover:bg-[#eaf0e4] transition-all cursor-pointer inline-flex items-center gap-1.5 shadow-2xs"
-                            >
-                              <span>View Report</span>
-                              <ArrowRight className="w-3.5 h-3.5" />
-                            </button>
+                            <div className="flex items-center gap-1.5 justify-end">
+                              <button
+                                onClick={() => handleOpenLiveResponse(v)}
+                                className="font-bold text-[11px] px-2.5 py-1.5 rounded-lg bg-cyan-50 text-cyan-800 hover:bg-cyan-100 transition-all cursor-pointer inline-flex items-center gap-1.5 shadow-2xs border border-cyan-200"
+                                title="View Live Candidate Response saved in DB"
+                              >
+                                <span className="w-2 h-2 rounded-full bg-cyan-500 shrink-0"></span>
+                                <span>Response</span>
+                              </button>
+                              <button
+                                onClick={() => window.open(`/client/digital-address-report?id=${v.id}`, "_blank")}
+                                className="font-bold text-[11px] px-3 py-1.5 rounded-lg bg-[#eaf0e4]/40 text-[#181d16] hover:bg-[#eaf0e4] transition-all cursor-pointer inline-flex items-center gap-1.5 shadow-2xs"
+                              >
+                                <span>View Report</span>
+                                <ArrowRight className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
                           ) : (
                             <div className="flex items-center gap-2 justify-end">
                               <div className="flex flex-col items-end gap-0.5 min-w-[130px]">
@@ -1318,6 +1353,14 @@ export default function OrderSummaryPage() {
                                   {v.digitalAddressSubmitted || v.digitalAddressData?.selfieImage ? "Processing..." : "Live camera link active"}
                                 </span>
                               </div>
+                              <button
+                                onClick={() => handleOpenLiveResponse(v)}
+                                className="font-bold text-[11px] px-2.5 py-1.5 rounded-lg bg-cyan-50 text-cyan-800 hover:bg-cyan-100 transition-all cursor-pointer inline-flex items-center gap-1.5 shadow-2xs border border-cyan-200"
+                                title="View Live Candidate Response saved in DB"
+                              >
+                                <span className="w-2 h-2 rounded-full bg-cyan-500 animate-pulse shrink-0"></span>
+                                <span>Response</span>
+                              </button>
                               {!v.skipCandidateLogin && (
                                 <button
                                   onClick={() => handleViewReport(v)}
@@ -1832,6 +1875,75 @@ export default function OrderSummaryPage() {
                                 : "Candidate verification details not yet submitted."}
                             </span>
                           </div>
+                        </div>
+                      )}
+
+                      {displayVerification.type === "digital_address" && (
+                        <div className="p-4 bg-cyan-50/70 border border-cyan-200/90 rounded-2xl flex flex-col gap-3 text-left shadow-2xs">
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                              <span className="w-2.5 h-2.5 rounded-full bg-cyan-600 animate-pulse"></span>
+                              <span className="font-bold text-xs text-cyan-950 uppercase tracking-wide">
+                                Live Candidate Response (Auto-saved)
+                              </span>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                handleOpenLiveResponse(displayVerification);
+                              }}
+                              className="text-[11px] font-bold text-cyan-700 hover:text-cyan-950 underline cursor-pointer"
+                            >
+                              Open Live Response Viewer →
+                            </button>
+                          </div>
+                          {(() => {
+                            const resp = displayVerification.digitalVerificationLiveCandidateResponse || displayVerification.liveCandidateResponse || displayVerification.digitalAddressDraft || {};
+                            const hasData = Boolean(resp.fullName || resp.phone || resp.currentAddress || displayVerification.phone || displayVerification.candidateAddress);
+                            if (!hasData) {
+                              return (
+                                <p className="text-xs text-cyan-800/80 font-medium">
+                                  Awaiting candidate input. Once the candidate types in their portal, responses will auto-save to MongoDB and appear here in real-time.
+                                </p>
+                              );
+                            }
+                            return (
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs bg-white/80 p-3 rounded-xl border border-cyan-100">
+                                <div>
+                                  <span className="text-[9px] uppercase font-bold text-slate-500 block">Candidate Name</span>
+                                  <span className="font-semibold text-slate-800">{resp.fullName || displayVerification.name || "N/A"}</span>
+                                </div>
+                                <div>
+                                  <span className="text-[9px] uppercase font-bold text-slate-500 block">Mobile Phone</span>
+                                  <span className="font-semibold text-slate-800">{resp.phone || displayVerification.phone || "N/A"}</span>
+                                </div>
+                                <div className="sm:col-span-2">
+                                  <span className="text-[9px] uppercase font-bold text-slate-500 block">Current Address</span>
+                                  <span className="font-semibold text-slate-800 break-words">{resp.currentAddress || displayVerification.candidateAddress || displayVerification.currentAddress || "N/A"}</span>
+                                </div>
+                                {(() => {
+                                  const dLat = resp.latitude ?? resp.lat ?? (displayVerification as any).selfieGeoLat ?? (displayVerification as any).candidateLatitude;
+                                  const dLng = resp.longitude ?? resp.lng ?? (displayVerification as any).selfieGeoLng ?? (displayVerification as any).candidateLongitude;
+                                  if (!dLat || !dLng) return null;
+                                  return (
+                                    <div className="sm:col-span-2 pt-1 border-t border-cyan-100 flex items-center justify-between">
+                                      <span className="text-[10px] font-mono text-cyan-900 font-semibold">
+                                        📍 GPS: {Number(dLat).toFixed(5)}, {Number(dLng).toFixed(5)}
+                                      </span>
+                                      <a
+                                        href={`https://www.google.com/maps?q=${dLat},${dLng}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="text-[10px] font-bold text-cyan-700 hover:text-cyan-950 underline"
+                                      >
+                                        Google Maps ↗
+                                      </a>
+                                    </div>
+                                  );
+                                })()}
+                              </div>
+                            );
+                          })()}
                         </div>
                       )}
 
@@ -2539,6 +2651,481 @@ export default function OrderSummaryPage() {
           </div>
         </div>
       )}
+      {/* Live Candidate Response Modal */}
+      {liveResponseModalVer && (
+        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs overflow-y-auto flex justify-center p-4 z-[999999] animate-fade-in">
+          <div className="bg-white border border-[#eaf0e4] rounded-3xl p-6 sm:p-8 w-full max-w-2xl shadow-2xl relative my-auto animate-fade-in flex flex-col gap-5 max-h-[90vh] overflow-y-auto">
+            {/* Header */}
+            <div className="flex items-start justify-between border-b border-[#f0f5ea] pb-4">
+              <div className="flex flex-col gap-1">
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase bg-cyan-50 text-cyan-800 border border-cyan-200">
+                    <span className="w-2 h-2 rounded-full bg-cyan-500 animate-pulse"></span>
+                    <span>Live Candidate Response</span>
+                  </span>
+                  <span className="text-[11px] font-bold text-[#475569] font-mono">
+                    ID: {liveResponseModalVer.id}
+                  </span>
+                </div>
+                <h3 className="font-semibold text-lg text-[#181d16] mt-0.5">
+                  {liveResponseModalVer.name || "Candidate Live Response"}
+                </h3>
+                <p className="text-[11px] text-[#475569] font-medium leading-tight">
+                  Auto-saved in real-time from the candidate portal into the database.
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleOpenLiveResponse(liveResponseModalVer)}
+                  disabled={isLoadingLiveResponse}
+                  title="Refresh latest data from database"
+                  className="p-2 rounded-xl transition-all border border-[#eaf0e4] bg-white hover:bg-[#f0f5ea]/35 flex items-center justify-center cursor-pointer text-[#0369A1] disabled:opacity-50"
+                >
+                  <RotateCw className={`w-4 h-4 ${isLoadingLiveResponse ? "animate-spin" : ""}`} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLiveResponseModalVer(null)}
+                  className="p-2 hover:bg-[#f0f5ea]/40 transition-colors rounded-xl text-[#181d16] cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+
+            {/* Content Body */}
+            {isLoadingLiveResponse && !liveResponseModalVer ? (
+              <div className="flex flex-col items-center justify-center py-16 gap-3 text-cyan-800">
+                <div className="w-10 h-10 border-4 border-cyan-100 border-t-cyan-600 rounded-full animate-spin"></div>
+                <span className="text-xs font-bold uppercase tracking-wider animate-pulse">Loading Live Response...</span>
+              </div>
+            ) : (() => {
+              const liveResp = (
+                liveResponseModalVer.digitalVerificationLiveCandidateResponse ||
+                liveResponseModalVer.liveCandidateResponse ||
+                liveResponseModalVer.digitalAddressDraft ||
+                liveResponseModalVer.digitalAddressData ||
+                {}
+              );
+
+              const candidateName = liveResp.fullName || liveResponseModalVer.name || "";
+              const candidateEmail = liveResp.email || liveResponseModalVer.email || "";
+              const candidatePhone = liveResp.phone || (liveResp.phoneCode && liveResp.phoneNumber ? `${liveResp.phoneCode} ${liveResp.phoneNumber}` : "") || (liveResponseModalVer as any).phone || "";
+              
+              const primaryRelation = liveResp.emergencyContact || liveResponseModalVer.emergencyContactRelation || "";
+              const primaryPhone = liveResp.emergencyContactPhone || (liveResp.emergencyPhoneCode && liveResp.emergencyPhoneNumber ? `${liveResp.emergencyPhoneCode} ${liveResp.emergencyPhoneNumber}` : "") || liveResponseModalVer.emergencyContactPhone || "";
+
+              const secondaryRelation = liveResp.secondaryEmergencyContact || liveResponseModalVer.secondaryEmergencyContactRelation || "";
+              const secondaryPhone = liveResp.secondaryEmergencyContactPhone || (liveResp.secondaryEmergencyPhoneCode && liveResp.secondaryEmergencyPhoneNumber ? `${liveResp.secondaryEmergencyPhoneCode} ${liveResp.secondaryEmergencyPhoneNumber}` : "") || liveResponseModalVer.secondaryEmergencyContactPhone || "";
+
+              const currentAddress = liveResp.currentAddress || liveResponseModalVer.candidateAddress || liveResponseModalVer.currentAddress || "";
+              const permanentAddress = liveResp.permanentAddress || liveResponseModalVer.permanentAddress || (liveResp.sameAsCurrent ? currentAddress : "");
+              const sameAsCurrent = Boolean(liveResp.sameAsCurrent);
+              const consentGiven = liveResp.consentGiven ?? (liveResp.consent !== undefined ? Boolean(liveResp.consent) : false);
+              const recordedAt = liveResp.recordedAt || liveResp.savedAt || liveResponseModalVer.digitalVerificationLiveResponseRecordedAt || (liveResponseModalVer as any).updatedAt;
+
+              const liveLat = (
+                liveResp.latitude ??
+                liveResp.lat ??
+                liveResp.selfieGeoLat ??
+                liveResp.geo?.lat ??
+                (liveResponseModalVer as any).selfieGeoLat ??
+                (liveResponseModalVer as any).candidateLatitude ??
+                (liveResponseModalVer as any).latitude ??
+                (liveResponseModalVer as any).digitalAddressDraft?.latitude ??
+                (liveResponseModalVer as any).digitalAddressData?.selfieGeoLat
+              );
+
+              const liveLng = (
+                liveResp.longitude ??
+                liveResp.lng ??
+                liveResp.selfieGeoLng ??
+                liveResp.geo?.lng ??
+                (liveResponseModalVer as any).selfieGeoLng ??
+                (liveResponseModalVer as any).candidateLongitude ??
+                (liveResponseModalVer as any).longitude ??
+                (liveResponseModalVer as any).digitalAddressDraft?.longitude ??
+                (liveResponseModalVer as any).digitalAddressData?.selfieGeoLng
+              );
+
+              const liveAcc = (
+                liveResp.accuracy ??
+                liveResp.selfieGeoAccuracy ??
+                liveResp.geo?.accuracy ??
+                (liveResponseModalVer as any).selfieGeoAccuracy ??
+                (liveResponseModalVer as any).candidateAccuracy ??
+                (liveResponseModalVer as any).accuracy ??
+                (liveResponseModalVer as any).digitalAddressDraft?.accuracy ??
+                (liveResponseModalVer as any).digitalAddressData?.selfieGeoAccuracy
+              );
+
+              const liveLocTime = (
+                liveResp.locationCapturedAt ??
+                liveResp.selfieTimestamp ??
+                liveResp.geo?.timestamp ??
+                (liveResponseModalVer as any).selfieTimestamp ??
+                (liveResponseModalVer as any).candidateLocationCapturedAt ??
+                (liveResponseModalVer as any).locationCapturedAt
+              );
+
+              const hasData = Boolean(
+                candidateName ||
+                candidatePhone ||
+                primaryRelation ||
+                primaryPhone ||
+                currentAddress ||
+                permanentAddress ||
+                liveLat ||
+                liveResponseModalVer.digitalVerificationLiveResponseRecorded
+              );
+
+              if (!hasData) {
+                return (
+                  <div className="py-8 px-6 bg-slate-50 border border-slate-200 rounded-2xl flex flex-col items-center justify-center text-center gap-3">
+                    <div className="w-12 h-12 rounded-full bg-cyan-100 text-cyan-700 flex items-center justify-center">
+                      <Clock className="w-6 h-6" />
+                    </div>
+                    <div className="flex flex-col gap-1 max-w-md">
+                      <span className="font-bold text-slate-800 text-sm">Awaiting Candidate Input</span>
+                      <p className="text-xs text-slate-600 leading-relaxed font-medium">
+                        The candidate has been issued login access. As soon as they type their name, phone, emergency contacts, or address into the portal, it will auto-save to the database and display here immediately.
+                      </p>
+                    </div>
+                    {liveResponseModalVer.setupUrl && (
+                      <div className="w-full mt-2 pt-3 border-t border-slate-200/80 flex flex-col items-center gap-2">
+                        <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Candidate Direct Access Link</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            navigator.clipboard.writeText(liveResponseModalVer.setupUrl || "");
+                            setLiveResponseCopied(true);
+                            setTimeout(() => setLiveResponseCopied(false), 2000);
+                          }}
+                          className="px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-semibold hover:bg-slate-800 transition-all flex items-center gap-1.5 cursor-pointer shadow-xs"
+                        >
+                          {liveResponseCopied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                          <span>{liveResponseCopied ? "Link Copied!" : "Copy Candidate Login Link"}</span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                );
+              }
+
+              return (
+                <div className="flex flex-col gap-4">
+                  {/* Status Strip */}
+                  <div className="p-3 bg-cyan-50/70 border border-cyan-200/80 rounded-xl flex items-center justify-between text-xs">
+                    <div className="flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                      <span className="font-bold text-cyan-950">Active Draft Saved in Database</span>
+                    </div>
+                    {recordedAt && (
+                      <span className="text-[10px] text-cyan-800/80 font-mono font-medium">
+                        Last saved: {new Date(recordedAt).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Candidate Identity Card */}
+                  <div className="p-4 bg-white border border-[#eaf0e4] rounded-2xl shadow-2xs flex flex-col gap-3">
+                    <span className="font-label-caps text-[#475569] text-[10px] font-bold tracking-wider uppercase flex items-center gap-1.5">
+                      <User className="w-3.5 h-3.5 text-slate-500" />
+                      <span>Candidate Identity &amp; Contact</span>
+                    </span>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                      <div className="bg-[#f0f5ea]/20 p-2.5 rounded-xl border border-[#eaf0e4]/50">
+                        <span className="text-[9px] uppercase font-bold text-[#475569] block mb-0.5">Full Name</span>
+                        <span className="font-bold text-[#181d16]">{candidateName || "Not entered"}</span>
+                      </div>
+                      <div className="bg-[#f0f5ea]/20 p-2.5 rounded-xl border border-[#eaf0e4]/50">
+                        <span className="text-[9px] uppercase font-bold text-[#475569] block mb-0.5">Email Address</span>
+                        <span className="font-semibold text-[#181d16] break-all">{candidateEmail || "Not entered"}</span>
+                      </div>
+                      <div className="bg-[#f0f5ea]/20 p-2.5 rounded-xl border border-[#eaf0e4]/50">
+                        <span className="text-[9px] uppercase font-bold text-[#475569] block mb-0.5">Mobile Phone</span>
+                        <span className="font-bold text-[#181d16] font-mono">{candidatePhone || "Not entered"}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Emergency Contacts Card */}
+                  <div className="p-4 bg-white border border-[#eaf0e4] rounded-2xl shadow-2xs flex flex-col gap-3">
+                    <span className="font-label-caps text-[#475569] text-[10px] font-bold tracking-wider uppercase flex items-center gap-1.5">
+                      <Users className="w-3.5 h-3.5 text-slate-500" />
+                      <span>Emergency Contacts</span>
+                    </span>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                      {/* Primary */}
+                      <div className="p-3 bg-[#FFF4CC]/20 border border-[#FFF4CC]/60 rounded-xl flex flex-col gap-1">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[9px] uppercase font-extrabold text-[#805b00] tracking-wide">
+                            Primary Emergency Contact
+                          </span>
+                          {primaryRelation && (
+                            <span className="px-2 py-0.5 text-[9px] font-bold bg-[#805b00] text-white rounded-md uppercase">
+                              {primaryRelation}
+                            </span>
+                          )}
+                        </div>
+                        <div className="mt-1">
+                          <span className="text-[10px] text-[#475569] font-medium block">Phone Number</span>
+                          <span className="font-bold text-[#181d16] font-mono text-xs">
+                            {primaryPhone || "Not provided"}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Secondary */}
+                      <div className="p-3 bg-[#f0f5ea]/30 border border-[#eaf0e4] rounded-xl flex flex-col gap-1">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[9px] uppercase font-extrabold text-slate-600 tracking-wide">
+                            Secondary Emergency Contact
+                          </span>
+                          {secondaryRelation ? (
+                            <span className="px-2 py-0.5 text-[9px] font-bold bg-slate-700 text-white rounded-md uppercase">
+                              {secondaryRelation}
+                            </span>
+                          ) : (
+                            <span className="text-[9px] text-slate-400 italic">Optional</span>
+                          )}
+                        </div>
+                        <div className="mt-1">
+                          <span className="text-[10px] text-[#475569] font-medium block">Phone Number</span>
+                          <span className="font-bold text-[#181d16] font-mono text-xs">
+                            {secondaryPhone || (secondaryRelation ? "Not provided" : "Not specified")}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Addresses Card */}
+                  <div className="p-4 bg-white border border-[#eaf0e4] rounded-2xl shadow-2xs flex flex-col gap-3">
+                    <span className="font-label-caps text-[#475569] text-[10px] font-bold tracking-wider uppercase flex items-center gap-1.5">
+                      <MapPin className="w-3.5 h-3.5 text-slate-500" />
+                      <span>Address Details</span>
+                    </span>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                      {/* Current Address */}
+                      <div className="p-3 bg-[#f0f5ea]/20 border border-[#eaf0e4]/60 rounded-xl flex flex-col gap-1">
+                        <span className="text-[9px] uppercase font-bold text-[#475569] block">
+                          Current Residential Address
+                        </span>
+                        <p className="font-medium text-[#181d16] whitespace-pre-wrap leading-relaxed mt-0.5">
+                          {currentAddress || "Not entered yet"}
+                        </p>
+                      </div>
+
+                      {/* Permanent Address */}
+                      <div className="p-3 bg-[#f0f5ea]/20 border border-[#eaf0e4]/60 rounded-xl flex flex-col gap-1">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[9px] uppercase font-bold text-[#475569] block">
+                            Permanent Address
+                          </span>
+                          {sameAsCurrent && (
+                            <span className="px-1.5 py-0.5 text-[8px] font-bold bg-cyan-100 text-cyan-800 rounded">
+                              Same as Current
+                            </span>
+                          )}
+                        </div>
+                        <p className="font-medium text-[#181d16] whitespace-pre-wrap leading-relaxed mt-0.5">
+                          {permanentAddress || "Not entered yet"}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Real-Time Geolocation (GPS) Card */}
+                  <div className="p-4 bg-white border border-[#eaf0e4] rounded-2xl shadow-2xs flex flex-col gap-3">
+                    <div className="flex items-center justify-between">
+                      <span className="font-label-caps text-[#475569] text-[10px] font-bold tracking-wider uppercase flex items-center gap-1.5">
+                        <MapPin className="w-3.5 h-3.5 text-cyan-600" />
+                        <span>Candidate Live Geolocation (GPS)</span>
+                      </span>
+                      {liveLat && liveLng ? (
+                        <span className="px-2 py-0.5 text-[9px] font-bold bg-emerald-100 text-emerald-800 rounded-md flex items-center gap-1">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                          Location Captured
+                        </span>
+                      ) : (
+                        <span className="px-2 py-0.5 text-[9px] font-medium bg-slate-100 text-slate-500 rounded-md">
+                          Awaiting Step 1 Completion
+                        </span>
+                      )}
+                    </div>
+
+                    {liveLat && liveLng ? (
+                      <div className="flex flex-col gap-2.5">
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                          <div className="bg-[#f0f5ea]/20 p-2.5 rounded-xl border border-[#eaf0e4]/50">
+                            <span className="text-[9px] uppercase font-bold text-[#475569] block mb-0.5">Latitude</span>
+                            <span className="font-bold text-[#181d16] font-mono">{Number(liveLat).toFixed(6)}</span>
+                          </div>
+                          <div className="bg-[#f0f5ea]/20 p-2.5 rounded-xl border border-[#eaf0e4]/50">
+                            <span className="text-[9px] uppercase font-bold text-[#475569] block mb-0.5">Longitude</span>
+                            <span className="font-bold text-[#181d16] font-mono">{Number(liveLng).toFixed(6)}</span>
+                          </div>
+                          <div className="bg-[#f0f5ea]/20 p-2.5 rounded-xl border border-[#eaf0e4]/50">
+                            <span className="text-[9px] uppercase font-bold text-[#475569] block mb-0.5">GPS Accuracy</span>
+                            <span className="font-bold text-[#181d16] font-mono">
+                              {liveAcc ? `±${Math.round(Number(liveAcc))} meters` : "Standard Fix"}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="p-3 bg-cyan-50/50 border border-cyan-200/60 rounded-xl flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 text-xs">
+                            <MapPin className="w-4 h-4 text-cyan-700 shrink-0" />
+                            <div className="flex flex-col">
+                              <span className="text-[10px] text-cyan-900 font-bold">Google Maps Geolocation Pin</span>
+                              {liveLocTime && (
+                                <span className="text-[9px] text-cyan-700/80 font-mono">
+                                  Captured: {new Date(liveLocTime).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                          <a
+                            href={`https://www.google.com/maps?q=${liveLat},${liveLng}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-3 py-1.5 bg-cyan-700 hover:bg-cyan-800 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all shadow-2xs no-underline"
+                          >
+                            <span>Open in Google Maps</span>
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="p-3 bg-slate-50 border border-slate-200/80 rounded-xl flex items-center gap-2 text-xs text-slate-500">
+                        <Clock className="w-4 h-4 text-slate-400 shrink-0" />
+                        <span>GPS location is captured automatically and saved to the database immediately upon the candidate completing Step 1.</span>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Consent & Capture Status */}
+                  <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div className="flex items-center gap-2">
+                      <span className={`w-2 h-2 rounded-full ${consentGiven ? "bg-emerald-500" : "bg-amber-400"}`}></span>
+                      <span className="font-semibold text-slate-700">
+                        {consentGiven ? "Candidate granted consent for camera & GPS verification" : "Consent checkbox pending"}
+                      </span>
+                    </div>
+                    {liveResponseModalVer.digitalAddressSubmitted || liveResponseModalVer.digitalAddressData?.selfieImage ? (
+                      <span className="px-2 py-0.5 bg-emerald-100 text-emerald-800 text-[10px] font-bold rounded">
+                        GPS &amp; Photos Uploaded
+                      </span>
+                    ) : liveLat && liveLng ? (
+                      <span className="px-2 py-0.5 bg-emerald-100 text-emerald-800 text-[10px] font-bold rounded">
+                        GPS Captured &bull; Awaiting Camera Capture
+                      </span>
+                    ) : (
+                      <span className="px-2 py-0.5 bg-cyan-100 text-cyan-800 text-[10px] font-bold rounded">
+                        Awaiting Live Camera Capture
+                      </span>
+                    )}
+                  </div>
+                </div>
+              );
+            })()}
+
+            {/* Modal Footer */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#f0f5ea] pt-4 mt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  const liveResp = (
+                    liveResponseModalVer.digitalVerificationLiveCandidateResponse ||
+                    liveResponseModalVer.liveCandidateResponse ||
+                    liveResponseModalVer.digitalAddressDraft ||
+                    liveResponseModalVer.digitalAddressData ||
+                    {}
+                  );
+                  const candidateName = liveResp.fullName || liveResponseModalVer.name || "";
+                  const candidateEmail = liveResp.email || liveResponseModalVer.email || "";
+                  const candidatePhone = liveResp.phone || (liveResp.phoneCode && liveResp.phoneNumber ? `${liveResp.phoneCode} ${liveResp.phoneNumber}` : "") || (liveResponseModalVer as any).phone || "";
+                  const primaryRelation = liveResp.emergencyContact || liveResponseModalVer.emergencyContactRelation || "";
+                  const primaryPhone = liveResp.emergencyContactPhone || (liveResp.emergencyPhoneCode && liveResp.emergencyPhoneNumber ? `${liveResp.emergencyPhoneCode} ${liveResp.emergencyPhoneNumber}` : "") || liveResponseModalVer.emergencyContactPhone || "";
+                  const secondaryRelation = liveResp.secondaryEmergencyContact || liveResponseModalVer.secondaryEmergencyContactRelation || "";
+                  const secondaryPhone = liveResp.secondaryEmergencyContactPhone || (liveResp.secondaryEmergencyPhoneCode && liveResp.secondaryEmergencyPhoneNumber ? `${liveResp.secondaryEmergencyPhoneCode} ${liveResp.secondaryEmergencyPhoneNumber}` : "") || liveResponseModalVer.secondaryEmergencyContactPhone || "";
+                  const currentAddress = liveResp.currentAddress || liveResponseModalVer.candidateAddress || liveResponseModalVer.currentAddress || "";
+                  const permanentAddress = liveResp.permanentAddress || liveResponseModalVer.permanentAddress || (liveResp.sameAsCurrent ? currentAddress : "");
+
+                  const copyLat = (
+                    liveResp.latitude ??
+                    liveResp.lat ??
+                    liveResp.selfieGeoLat ??
+                    (liveResponseModalVer as any).selfieGeoLat ??
+                    (liveResponseModalVer as any).candidateLatitude
+                  );
+                  const copyLng = (
+                    liveResp.longitude ??
+                    liveResp.lng ??
+                    liveResp.selfieGeoLng ??
+                    (liveResponseModalVer as any).selfieGeoLng ??
+                    (liveResponseModalVer as any).candidateLongitude
+                  );
+                  const copyAcc = (
+                    liveResp.accuracy ??
+                    liveResp.selfieGeoAccuracy ??
+                    (liveResponseModalVer as any).selfieGeoAccuracy ??
+                    (liveResponseModalVer as any).candidateAccuracy
+                  );
+
+                  const summaryText = [
+                    `--- DIGITAL ADDRESS VERIFICATION: LIVE CANDIDATE RESPONSE ---`,
+                    `Request ID: ${liveResponseModalVer.id}`,
+                    `Candidate Name: ${candidateName || "N/A"}`,
+                    `Email Address: ${candidateEmail || "N/A"}`,
+                    `Mobile Phone: ${candidatePhone || "N/A"}`,
+                    ``,
+                    `Primary Emergency Contact: ${primaryRelation || "N/A"} (${primaryPhone || "N/A"})`,
+                    `Secondary Emergency Contact: ${secondaryRelation || "N/A"} (${secondaryPhone || "N/A"})`,
+                    ``,
+                    `Current Address: ${currentAddress || "N/A"}`,
+                    `Permanent Address: ${permanentAddress || "N/A"}`,
+                    `GPS Location: ${copyLat && copyLng ? `${copyLat}, ${copyLng} (Acc: ±${Math.round(Number(copyAcc) || 0)}m)` : "Pending"}`,
+                    `Google Maps Link: ${copyLat && copyLng ? `https://www.google.com/maps?q=${copyLat},${copyLng}` : "N/A"}`,
+                    `Consent: ${liveResp.consentGiven ? "Granted" : "Pending"}`
+                  ].join("\n");
+
+                  navigator.clipboard.writeText(summaryText);
+                  setLiveResponseCopied(true);
+                  setTimeout(() => setLiveResponseCopied(false), 2000);
+                }}
+                className="px-4 py-2 border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl font-semibold text-xs transition-all flex items-center gap-1.5 cursor-pointer"
+              >
+                {liveResponseCopied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-slate-500" />}
+                <span>{liveResponseCopied ? "Response Data Copied!" : "Copy Response Data"}</span>
+              </button>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleOpenLiveResponse(liveResponseModalVer)}
+                  disabled={isLoadingLiveResponse}
+                  className="px-4 py-2 border border-cyan-200 bg-cyan-50/70 hover:bg-cyan-100 text-cyan-800 rounded-xl font-semibold text-xs transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                >
+                  <RotateCw className={`w-3.5 h-3.5 ${isLoadingLiveResponse ? "animate-spin" : ""}`} />
+                  <span>Refresh</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLiveResponseModalVer(null)}
+                  className="px-5 py-2 bg-[#181d16] hover:bg-[#1E293B] text-white rounded-xl font-semibold text-xs transition-all cursor-pointer shadow-xs border-none"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {activeFillModal && (
         <CandidateFillModal
           isOpen={activeFillModal.isOpen}

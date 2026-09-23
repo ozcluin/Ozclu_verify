@@ -305,6 +305,55 @@ const API_ENDPOINTS: EndpointExample[] = [
     notes: "Asynchronous search. Full case numbers and judgment PDFs returned when completed."
   },
   {
+    id: "philippines-court",
+    category: "verification",
+    name: "Philippines Court of Appeals Check",
+    method: "POST",
+    path: "/api/v1/external/verify/philippines-court",
+    description: "Live search across Court of Appeals stations: CA Manila, CA Visayas, and CA Mindanao.",
+    requestCurl: `curl -X POST https://verify.ozclu.in/api/v1/external/verify/philippines-court \\
+  -H "Authorization: Bearer sk_live_YOUR_KEY_HERE" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "candidateName": "Juan Dela Cruz",
+    "candidateDob": "1990-06-15",
+    "station": "all",
+    "caseNo": ""
+  }'`,
+    sampleResponse: {
+      success: true,
+      requestId: "PHC070926-0001",
+      status: "processing",
+      message: "Philippines Court of Appeals check initiated. Results will be available via the status endpoint."
+    },
+    notes: "Searches all three CA stations (Manila, Visayas, Mindanao) by default. Set station to 'mnl', 'ceb', or 'cdo' to target one."
+  },
+  {
+    id: "singapore-court",
+    category: "verification",
+    name: "Singapore Court Records Check",
+    method: "POST",
+    path: "/api/v1/external/verify/singapore-court",
+    description: "Singapore Judiciary hearing list search across Supreme Court, State Courts, and Family Justice Courts.",
+    requestCurl: `curl -X POST https://verify.ozclu.in/api/v1/external/verify/singapore-court \\
+  -H "Authorization: Bearer sk_live_YOUR_KEY_HERE" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "candidateName": "Tan Wei Lin",
+    "court": "Supreme Court",
+    "hearingType": "",
+    "judgeName": "",
+    "lawFirm": ""
+  }'`,
+    sampleResponse: {
+      success: true,
+      requestId: "SGC070926-0001",
+      status: "processing",
+      message: "Singapore Court check initiated. Results will be available via the status endpoint."
+    },
+    notes: "Optional: filter by court ('Supreme Court', 'State Courts', 'Family Justice Courts'), hearingType, judgeName, lawFirm."
+  },
+  {
     id: "employment",
     category: "verification",
     name: "Employment Verification",
@@ -417,7 +466,24 @@ const API_ENDPOINTS: EndpointExample[] = [
         source: "api"
       }
     },
-    notes: "Returns 200 with status message if verification is still in processing."
+    notes: "Returns 200 with status message if verification is still in processing. Includes reportUrl and pdfUrl links."
+  },
+  {
+    id: "pdf-report",
+    category: "retrieval",
+    name: "Download Report as PDF (HTML)",
+    method: "GET",
+    path: "/api/v1/external/report/{requestId}/pdf",
+    description: "Download the completed verification report as a print-ready HTML document. Open in browser and print to save as PDF.",
+    requestCurl: `curl -X GET "https://verify.ozclu.in/api/v1/external/report/INF040926-0001/pdf" \\
+  -H "Authorization: Bearer sk_live_YOUR_KEY_HERE" \\
+  -o "report-INF040926-0001.html"`,
+    sampleResponse: {
+      contentType: "text/html; charset=utf-8",
+      contentDisposition: "attachment; filename=\"ozclu-report-INF040926-0001.html\"",
+      body: "<!DOCTYPE html><html>... (full self-contained report document) ...</html>"
+    },
+    notes: "Returns HTML with Content-Disposition: attachment. Open in any browser and Ctrl+P to save as PDF. Or use wkhtmltopdf / Puppeteer."
   },
   {
     id: "list",
@@ -1344,7 +1410,7 @@ export default function ManageVerifiersPage() {
                   target="_blank"
                   className="text-xs font-bold text-emerald-700 hover:text-emerald-800 flex items-center gap-1 group"
                 >
-                  <span>All 15 Endpoints</span>
+                  <span>All {API_ENDPOINTS.length} Endpoints</span>
                   <span className="transition-transform group-hover:translate-x-0.5">&rarr;</span>
                 </Link>
               </div>
@@ -1371,7 +1437,7 @@ export default function ManageVerifiersPage() {
                       : "text-slate-500 hover:text-slate-900"
                   }`}
                 >
-                  Verify (12)
+                  Verify ({API_ENDPOINTS.filter(e => e.category === "verification").length})
                 </button>
                 <button
                   type="button"
@@ -1382,7 +1448,7 @@ export default function ManageVerifiersPage() {
                       : "text-slate-500 hover:text-slate-900"
                   }`}
                 >
-                  Reports (3)
+                  Reports ({API_ENDPOINTS.filter(e => e.category === "retrieval").length})
                 </button>
               </div>
 
@@ -1450,7 +1516,7 @@ export default function ManageVerifiersPage() {
               {/* Bottom hint */}
               <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
                 <span>Click any endpoint above to preview its cURL request</span>
-                <span className="font-semibold text-slate-500">15 / 15 active</span>
+                <span className="font-semibold text-slate-500">{API_ENDPOINTS.length} / {API_ENDPOINTS.length} active</span>
               </div>
             </div>
           </div>
