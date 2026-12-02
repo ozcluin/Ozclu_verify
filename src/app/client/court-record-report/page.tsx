@@ -113,6 +113,24 @@ function CourtRecordReportContent() {
   const results = verification.courtRecordResults || [];
   const isSearchComplete = verification.courtRecordStatus === "completed" || verification.courtRecordStatus === "error" || verification.courtRecordStatus === "needs_admin_retry";
 
+  const parseValidYear = (val: unknown): number | null => {
+    if (val === undefined || val === null || val === "") return null;
+    const n = Number(val);
+    return Number.isInteger(n) && n >= 1900 && n <= 2100 ? n : null;
+  };
+  const fallbackEndYear = new Date().getFullYear();
+  const yearCandidatesFrom = [
+    ...(verification.addresses || []).map((a: any) => parseValidYear(a.fromYear)),
+    ...results.map((r: any) => parseValidYear(r.fromYear)),
+  ].filter((y): y is number => y !== null);
+  const yearCandidatesTo = [
+    ...(verification.addresses || []).map((a: any) => parseValidYear(a.toYear)),
+    ...results.map((r: any) => parseValidYear(r.toYear)),
+  ].filter((y): y is number => y !== null);
+  const overallToYear = yearCandidatesTo.length > 0 ? Math.max(...yearCandidatesTo) : fallbackEndYear;
+  const overallFromYear = yearCandidatesFrom.length > 0 ? Math.min(...yearCandidatesFrom) : Math.min(2015, overallToYear);
+  const overallYearSpan = Math.max(1, overallToYear - overallFromYear + 1);
+
   const verdictColor = hasRecords ? "text-rose-700" : "text-emerald-700";
   const verdictBg = hasRecords ? "bg-rose-50 border-rose-200" : "bg-emerald-50 border-emerald-200";
   const verdictText = hasRecords
@@ -284,6 +302,7 @@ function CourtRecordReportContent() {
               <div>Search Status: <span className={`font-bold uppercase ${isSearchComplete ? "text-emerald-600" : "text-amber-500"}`}>
                 {isSearchComplete ? "Completed" : "In Progress"}
               </span></div>
+              <div>Verification Year Span: <span className="text-slate-900 font-bold">{overallFromYear} — {overallToYear} ({overallYearSpan} {overallYearSpan === 1 ? "Year" : "Years"})</span></div>
             </div>
             <div className="flex items-center justify-between sm:justify-end gap-4 text-left sm:text-right">
               <div className="space-y-1.5">
@@ -338,19 +357,27 @@ function CourtRecordReportContent() {
                       <th className="p-2.5 border-r border-slate-200">Address</th>
                       <th className="p-2.5 border-r border-slate-200">City</th>
                       <th className="p-2.5 border-r border-slate-200">State</th>
-                      <th className="p-2.5">Country</th>
+                      <th className="p-2.5 border-r border-slate-200">Country</th>
+                      <th className="p-2.5">Years Checked</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-200 text-slate-800 font-semibold">
-                    {verification.addresses.map((addr: any, i: number) => (
-                      <tr key={i}>
-                        <td className="p-2.5 border-r border-slate-200 bg-slate-50/50 text-center">{i + 1}</td>
-                        <td className="p-2.5 border-r border-slate-200">{addr.address || "Not Given"}</td>
-                        <td className="p-2.5 border-r border-slate-200 font-bold">{addr.city || "Not Given"}</td>
-                        <td className="p-2.5 border-r border-slate-200">{addr.state || "Not Given"}</td>
-                        <td className="p-2">{addr.country || "India"}</td>
-                      </tr>
-                    ))}
+                    {verification.addresses.map((addr: any, i: number) => {
+                      const resultMatch = results.find((r: any) => r.addressIndex === i);
+                      const rowFrom = parseValidYear(addr.fromYear) ?? parseValidYear(resultMatch?.fromYear) ?? overallFromYear;
+                      const rowTo = parseValidYear(addr.toYear) ?? parseValidYear(resultMatch?.toYear) ?? overallToYear;
+                      const rowSpan = Math.max(1, rowTo - rowFrom + 1);
+                      return (
+                        <tr key={i}>
+                          <td className="p-2.5 border-r border-slate-200 bg-slate-50/50 text-center">{i + 1}</td>
+                          <td className="p-2.5 border-r border-slate-200">{addr.address || "Not Given"}</td>
+                          <td className="p-2.5 border-r border-slate-200 font-bold">{addr.city || "Not Given"}</td>
+                          <td className="p-2.5 border-r border-slate-200">{addr.state || "Not Given"}</td>
+                          <td className="p-2.5 border-r border-slate-200">{addr.country || "India"}</td>
+                          <td className="p-2.5 font-mono text-slate-700 whitespace-nowrap">{rowFrom}–{rowTo} ({rowSpan} {rowSpan === 1 ? "yr" : "yrs"})</td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -367,7 +394,7 @@ function CourtRecordReportContent() {
                   Searched {totalComplexes} court complex(es) across {results.length} district(s)
                 </p>
                 <p className="text-[10px] text-slate-500 mt-2 font-medium leading-relaxed max-w-[480px]">
-                  This report is generated through a secure verification process using the information provided by the candidate against records available on the eCourts India system. The search is conducted in accordance with applicable Indian laws, including the Information Technology Act, 2000, and the Code of Civil Procedure, 1908.
+                  This report is generated through a secure verification process using the information provided by the candidate against records available on the eCourts India system for the period {overallFromYear}–{overallToYear}. The search is conducted in accordance with applicable Indian laws, including the Information Technology Act, 2000, and the Code of Civil Procedure, 1908.
                 </p>
               </div>
               <div className="flex-shrink-0 flex flex-col items-center gap-0.5 bg-white border border-slate-200/80 p-2 rounded-lg shadow-sm">
@@ -401,7 +428,12 @@ function CourtRecordReportContent() {
                       )}
                     </div>
                     <span className="text-[10px] font-bold text-slate-500 uppercase">
-                      {validComplexes.length} Complex(es)
+                      {(() => {
+                        const addrMatch = verification.addresses?.[result.addressIndex];
+                        const rFrom = parseValidYear(result.fromYear) ?? parseValidYear(addrMatch?.fromYear) ?? overallFromYear;
+                        const rTo = parseValidYear(result.toYear) ?? parseValidYear(addrMatch?.toYear) ?? overallToYear;
+                        return `Years: ${rFrom}–${rTo} · ${validComplexes.length} Complex(es)`;
+                      })()}
                     </span>
                   </div>
 

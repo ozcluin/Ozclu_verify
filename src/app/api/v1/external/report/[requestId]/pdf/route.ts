@@ -53,8 +53,32 @@ function renderIdentitySection(v: any): string {
 }
 
 function renderCourtRecordSection(v: any): string {
+  const results = Array.isArray(v.courtRecordResults) ? v.courtRecordResults : [];
+  const parseValidYear = (val: unknown): number | null => {
+    if (val === undefined || val === null || val === "") return null;
+    const n = Number(val);
+    return Number.isInteger(n) && n >= 1900 && n <= 2100 ? n : null;
+  };
+  const fallbackEndYear = new Date().getFullYear();
+  const yearsFrom = [
+    ...(Array.isArray(v.addresses) ? v.addresses.map((a: any) => parseValidYear(a.fromYear)) : []),
+    ...results.map((r: any) => parseValidYear(r.fromYear)),
+  ].filter((y): y is number => y !== null);
+  const yearsTo = [
+    ...(Array.isArray(v.addresses) ? v.addresses.map((a: any) => parseValidYear(a.toYear)) : []),
+    ...results.map((r: any) => parseValidYear(r.toYear)),
+  ].filter((y): y is number => y !== null);
+  const overallToYear = yearsTo.length > 0 ? Math.max(...yearsTo) : fallbackEndYear;
+  const overallFromYear = yearsFrom.length > 0 ? Math.min(...yearsFrom) : Math.min(2015, overallToYear);
+  const overallSpan = Math.max(1, overallToYear - overallFromYear + 1);
+
   const addresses = Array.isArray(v.addresses)
-    ? v.addresses.map((a: any) => `${esc(a.city || a.district || "")}, ${esc(a.state || "")}`).join("; ")
+    ? v.addresses.map((a: any, idx: number) => {
+        const match = results.find((r: any) => r.addressIndex === idx);
+        const f = parseValidYear(a.fromYear) ?? parseValidYear(match?.fromYear) ?? overallFromYear;
+        const t = parseValidYear(a.toYear) ?? parseValidYear(match?.toYear) ?? overallToYear;
+        return `${esc(a.city || a.district || "")}, ${esc(a.state || "")} (${f}–${t})`;
+      }).join("; ")
     : "—";
 
   let html = `
@@ -64,12 +88,12 @@ function renderCourtRecordSection(v: any): string {
         <tr><td class="label">Candidate</td><td>${esc(v.name)}</td></tr>
         <tr><td class="label">Father's Name</td><td>${esc(v.candidateFatherName)}</td></tr>
         <tr><td class="label">Addresses Searched</td><td>${addresses}</td></tr>
+        <tr><td class="label">Verification Year Span</td><td>${overallFromYear}–${overallToYear} (${overallSpan} ${overallSpan === 1 ? "Year" : "Years"})</td></tr>
         <tr><td class="label">Court Record Status</td><td>${esc(v.courtRecordStatus)}</td></tr>
         <tr><td class="label">Summary</td><td>${esc(v.courtRecordSummary)}</td></tr>
       </table>
     </div>`;
 
-  const results = Array.isArray(v.courtRecordResults) ? v.courtRecordResults : [];
   if (results.length > 0) {
     html += results.map((addrResult: any, idx: number) => {
       const complexes = (addrResult.complexSearches || []).filter((cs: any) => !cs.error);
@@ -82,7 +106,10 @@ function renderCourtRecordSection(v: any): string {
           orderDate: c.orderDate || "—",
         }))
       );
-      const headerLabel = `Address #${idx + 1}: ${esc(addrResult.city || addrResult.district || "")}, ${esc(addrResult.state || "")}`;
+      const addrMatch = Array.isArray(v.addresses) ? v.addresses[addrResult.addressIndex ?? idx] : undefined;
+      const rFrom = parseValidYear(addrResult.fromYear) ?? parseValidYear(addrMatch?.fromYear) ?? overallFromYear;
+      const rTo = parseValidYear(addrResult.toYear) ?? parseValidYear(addrMatch?.toYear) ?? overallToYear;
+      const headerLabel = `Address #${idx + 1}: ${esc(addrResult.city || addrResult.district || "")}, ${esc(addrResult.state || "")} (${rFrom}–${rTo})`;
       if (allCases.length === 0) {
         return `
           <div class="section">

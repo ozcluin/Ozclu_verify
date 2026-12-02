@@ -24,7 +24,7 @@ import { getDistrictsLocal, getCourtComplexesLocal, getEstablishmentsLocal } fro
 
 // ─── Configurable Search Parameters ───
 const GLOBAL_TIMEOUT_MS = 4 * 60 * 1000;          // 4 minutes max for entire search
-const SEARCH_START_YEAR = 2015;                   // Full check across all digitized eCourts years (2015 → current year)
+const SEARCH_START_YEAR = 2015;                   // Default start year when fromYear is omitted (2015 → current year)
 const PER_ESTABLISHMENT_TIMEOUT_MS = 90_000;        // 90s max per establishment/complex (all years combined)
 const MAX_CONSECUTIVE_FAILURES = 3;                 // Skip remaining establishments after 3 consecutive failures
 
@@ -243,6 +243,8 @@ async function _executeSearch(
     stateCode: string;
     district: string;
     districtCode: string;
+    fromYear?: number;
+    toYear?: number;
     complexSearches: Array<{
       complexName: string;
       complexCode: string;
@@ -274,13 +276,33 @@ async function _executeSearch(
   }
 
   const currentYear = new Date().getFullYear();
-  const yearsToSearch = Array.from(
-    { length: currentYear - SEARCH_START_YEAR + 1 },
-    (_, idx) => String(currentYear - idx)
-  );
 
   for (let i = 0; i < addresses.length; i++) {
     const addr = addresses[i];
+    const parsedTo =
+      addr.toYear !== undefined && addr.toYear !== null && String(addr.toYear).trim() !== ""
+        ? Number(addr.toYear)
+        : currentYear;
+    const addrToYear =
+      Number.isInteger(parsedTo) && parsedTo >= 1900 && parsedTo <= currentYear
+        ? parsedTo
+        : currentYear;
+
+    const defaultFromYear = Math.min(SEARCH_START_YEAR, addrToYear);
+    const parsedFrom =
+      addr.fromYear !== undefined && addr.fromYear !== null && String(addr.fromYear).trim() !== ""
+        ? Number(addr.fromYear)
+        : defaultFromYear;
+    const addrFromYear =
+      Number.isInteger(parsedFrom) && parsedFrom >= 1900 && parsedFrom <= addrToYear
+        ? parsedFrom
+        : defaultFromYear;
+
+    const yearsToSearch = Array.from(
+      { length: addrToYear - addrFromYear + 1 },
+      (_, idx) => String(addrToYear - idx)
+    );
+
     const cityName = addr.city?.trim();
     const stateName = addr.state?.trim();
     const providedStateCode = addr.stateCode?.trim();
@@ -393,6 +415,8 @@ async function _executeSearch(
         stateCode,
         district: matchedDistrictName,
         districtCode: matchedDistrictCode,
+        fromYear: addrFromYear,
+        toYear: addrToYear,
         complexSearches: [] as Array<{
           complexName: string;
           complexCode: string;

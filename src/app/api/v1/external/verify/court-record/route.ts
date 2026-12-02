@@ -14,6 +14,44 @@ export async function POST(req: NextRequest) {
       return { data: { error: "candidateName and at least one address (array) are required" }, statusCode: 400 };
     }
 
+    const currentYear = new Date().getFullYear();
+    const normalizedAddresses = [];
+    for (const addr of addresses) {
+      const parseYearField = (val: unknown): number | null | "invalid" => {
+        if (val === undefined || val === null || String(val).trim() === "") return null;
+        const raw = String(val).trim();
+        if (!/^\d{4}$/.test(raw)) return "invalid";
+        const parsed = Number(raw);
+        return parsed >= 1900 && parsed <= currentYear ? parsed : "invalid";
+      };
+
+      const parsedFrom = parseYearField(addr?.fromYear);
+      const parsedTo = parseYearField(addr?.toYear);
+      if (parsedFrom === "invalid" || parsedTo === "invalid") {
+        return {
+          data: {
+            error: `Each address fromYear and toYear must be a 4-digit YYYY year between 1900 and ${currentYear}`,
+          },
+          statusCode: 400,
+        };
+      }
+
+      const toYear = parsedTo ?? currentYear;
+      const fromYear = parsedFrom ?? Math.min(2015, toYear);
+      if (fromYear > toYear) {
+        return {
+          data: { error: `Address fromYear (${fromYear}) cannot be greater than toYear (${toYear})` },
+          statusCode: 400,
+        };
+      }
+
+      normalizedAddresses.push({
+        ...addr,
+        fromYear,
+        toYear,
+      });
+    }
+
     const orgName = auth.org.name;
     const prefix = orgPrefix(orgName);
     const finalId = await generateVerificationId(db, prefix);
@@ -37,7 +75,7 @@ export async function POST(req: NextRequest) {
       gender: gender || "",
       idProofType: idProofType || "",
       idProofNumber: idProofNumber?.trim() || "",
-      addresses,
+      addresses: normalizedAddresses,
       courtRecordStatus: "pending",
       courtRecordSummary: "Search in progress...",
       source: "api",
@@ -52,7 +90,7 @@ export async function POST(req: NextRequest) {
         "Content-Type": "application/json",
         "x-internal-api-key": process.env.NEXTAUTH_SECRET || "",
       },
-      body: JSON.stringify({ verificationId: finalId, candidateName: candidateName.trim(), addresses }),
+      body: JSON.stringify({ verificationId: finalId, candidateName: candidateName.trim(), addresses: normalizedAddresses }),
     }).catch((err) => console.error(`[ECOURTS_API] Failed to trigger for ${finalId}:`, err.message));
 
     return {

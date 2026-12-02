@@ -2022,9 +2022,10 @@ export default function IdentityVerification() {
   const [crIdProofNumber, setCrIdProofNumber] = useState("");
   const [crIdProofFile, setCrIdProofFile] = useState<string | null>(null);
   const [crIdProofFileName, setCrIdProofFileName] = useState("");
+  const currentYear = new Date().getFullYear();
   const [crAddresses, setCrAddresses] = useState<
-    Array<{ address: string; city: string; state: string; stateCode: string; districtCode: string; country: string }>
-  >([{ address: "", city: "", state: "", stateCode: "", districtCode: "", country: "India" }]);
+    Array<{ address: string; city: string; state: string; stateCode: string; districtCode: string; country: string; fromYear: string; toYear: string }>
+  >([{ address: "", city: "", state: "", stateCode: "", districtCode: "", country: "India", fromYear: String(currentYear - 2), toYear: String(currentYear) }]);
   const [crSuccessMsg, setCrSuccessMsg] = useState("");
   const [crErrorMsg, setCrErrorMsg] = useState("");
   const [crCreatedId, setCrCreatedId] = useState<string | null>(null);
@@ -2311,7 +2312,7 @@ export default function IdentityVerification() {
 
   // ─── Court Record Check Handlers ───
   const addAddress = () => {
-    setCrAddresses((prev) => [...prev, { address: "", city: "", state: "", stateCode: "", districtCode: "", country: "India" }]);
+    setCrAddresses((prev) => [...prev, { address: "", city: "", state: "", stateCode: "", districtCode: "", country: "India", fromYear: String(currentYear - 2), toYear: String(currentYear) }]);
   };
 
   const removeAddress = (index: number) => {
@@ -2320,8 +2321,11 @@ export default function IdentityVerification() {
   };
 
   const updateAddress = (index: number, field: keyof typeof crAddresses[0], value: string) => {
+    const sanitized = (field === "fromYear" || field === "toYear")
+      ? value.replace(/\D/g, "").slice(0, 4)
+      : value;
     setCrAddresses((prev) =>
-      prev.map((addr, i) => (i === index ? { ...addr, [field]: value } : addr))
+      prev.map((addr, i) => (i === index ? { ...addr, [field]: sanitized } : addr))
     );
   };
 
@@ -2371,6 +2375,22 @@ export default function IdentityVerification() {
         setCrErrorMsg(`Address ${i + 1}: District is required`);
         return;
       }
+      const fromStr = crAddresses[i].fromYear.trim();
+      const toStr = crAddresses[i].toYear.trim();
+      if (!/^\d{4}$/.test(fromStr) || !/^\d{4}$/.test(toStr)) {
+        setCrErrorMsg(`Address ${i + 1}: From Year and To Year must be 4-digit years (YYYY)`);
+        return;
+      }
+      const fromYr = parseInt(fromStr, 10);
+      const toYr = parseInt(toStr, 10);
+      if (fromYr < 1900 || fromYr > currentYear || toYr < 1900 || toYr > currentYear) {
+        setCrErrorMsg(`Address ${i + 1}: Years must be between 1900 and ${currentYear}`);
+        return;
+      }
+      if (fromYr > toYr) {
+        setCrErrorMsg(`Address ${i + 1}: From Year cannot be greater than To Year`);
+        return;
+      }
     }
 
     if (!crRequestingOrgName.trim()) {
@@ -2399,7 +2419,9 @@ export default function IdentityVerification() {
           state: addr.stateCode.startsWith("Other:") ? addr.stateCode.substring(6) : addr.state,
           stateCode: addr.stateCode.startsWith("Other:") ? addr.stateCode.substring(6) : addr.stateCode,
           city: addr.districtCode.startsWith("Other:") ? addr.districtCode.substring(6) : addr.city,
-          districtCode: addr.districtCode.startsWith("Other:") ? addr.districtCode.substring(6) : addr.districtCode
+          districtCode: addr.districtCode.startsWith("Other:") ? addr.districtCode.substring(6) : addr.districtCode,
+          fromYear: parseInt(addr.fromYear, 10),
+          toYear: parseInt(addr.toYear, 10),
         })),
         orgName: effectiveOrgName,
         requestingOrgName: crRequestingOrgName.trim(),
@@ -2419,7 +2441,7 @@ export default function IdentityVerification() {
         setCrIdProofNumber("");
         setCrIdProofFile(null);
         setCrIdProofFileName("");
-        setCrAddresses([{ address: "", city: "", state: "", stateCode: "", districtCode: "", country: "India" }]);
+        setCrAddresses([{ address: "", city: "", state: "", stateCode: "", districtCode: "", country: "India", fromYear: String(currentYear - 2), toYear: String(currentYear) }]);
         setCrRequestingOrgName("");
       } else {
         setCrErrorMsg("Failed to initiate court record verification");
@@ -2443,7 +2465,7 @@ export default function IdentityVerification() {
     setCrIdProofNumber("");
     setCrIdProofFile(null);
     setCrIdProofFileName("");
-    setCrAddresses([{ address: "", city: "", state: "", stateCode: "", districtCode: "", country: "India" }]);
+    setCrAddresses([{ address: "", city: "", state: "", stateCode: "", districtCode: "", country: "India", fromYear: String(currentYear - 2), toYear: String(currentYear) }]);
     setCrRequestingOrgName("");
     setCrErrorMsg("");
     setCrSuccessMsg("");
@@ -5024,6 +5046,73 @@ export default function IdentityVerification() {
                                   <ChevronDown className="w-4 h-4" />
                                 </div>
                               </div>
+                            </div>
+
+                            {/* From Year & To Year (YYYY Text Inputs) */}
+                            <div className="flex flex-col gap-1.5">
+                              <div className="grid grid-cols-2 gap-3">
+                                <div className="flex flex-col gap-1.5">
+                                  <label className="text-[10px] font-bold text-slate-700 uppercase tracking-wider">
+                                    From Year *
+                                  </label>
+                                  <input
+                                    type="text"
+                                    inputMode="numeric"
+                                    maxLength={4}
+                                    value={addr.fromYear}
+                                    onChange={(e) => updateAddress(index, "fromYear", e.target.value)}
+                                    disabled={isSettingsIncomplete}
+                                    placeholder="YYYY"
+                                    className={`w-full border border-slate-300 rounded-xl p-3 font-body-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-650 transition-all bg-white placeholder-slate-400 font-semibold text-sm shadow-2xs ${
+                                      isSettingsIncomplete ? "bg-slate-100 text-slate-500 cursor-not-allowed border-slate-200 opacity-80" : ""
+                                    }`}
+                                  />
+                                </div>
+                                <div className="flex flex-col gap-1.5">
+                                  <label className="text-[10px] font-bold text-slate-700 uppercase tracking-wider">
+                                    To Year *
+                                  </label>
+                                  <input
+                                    type="text"
+                                    inputMode="numeric"
+                                    maxLength={4}
+                                    value={addr.toYear}
+                                    onChange={(e) => updateAddress(index, "toYear", e.target.value)}
+                                    disabled={isSettingsIncomplete}
+                                    placeholder="YYYY"
+                                    className={`w-full border border-slate-300 rounded-xl p-3 font-body-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-650 transition-all bg-white placeholder-slate-400 font-semibold text-sm shadow-2xs ${
+                                      isSettingsIncomplete ? "bg-slate-100 text-slate-500 cursor-not-allowed border-slate-200 opacity-80" : ""
+                                    }`}
+                                  />
+                                </div>
+                              </div>
+                              {(() => {
+                                const maxY = new Date().getFullYear();
+                                const fOk = /^\d{4}$/.test(addr.fromYear);
+                                const tOk = /^\d{4}$/.test(addr.toYear);
+                                const fNum = fOk ? parseInt(addr.fromYear, 10) : NaN;
+                                const tNum = tOk ? parseInt(addr.toYear, 10) : NaN;
+                                if (fOk && tOk && fNum >= 1900 && tNum <= maxY && fNum <= tNum) {
+                                  const span = tNum - fNum + 1;
+                                  return (
+                                    <p className="text-[11px] font-medium text-slate-500">
+                                      Searching {fNum} → {tNum} ({span} {span === 1 ? "year" : "years"})
+                                    </p>
+                                  );
+                                }
+                                if (fOk && tOk && (fNum > tNum || fNum < 1900 || tNum > maxY)) {
+                                  return (
+                                    <p className="text-[11px] font-medium text-amber-600">
+                                      Enter valid YYYY years (1900–{maxY}, From Year &le; To Year)
+                                    </p>
+                                  );
+                                }
+                                return (
+                                  <p className="text-[11px] font-medium text-slate-500">
+                                    Enter any 4-digit year range (YYYY, e.g. 2018 – {maxY})
+                                  </p>
+                                );
+                              })()}
                             </div>
                           </>
                         );

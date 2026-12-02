@@ -198,7 +198,7 @@ export interface Verification {
   idProofNumber?: string;
   hasIdProofFile?: boolean;
   idProofFile?: string;
-  addresses?: Array<{ address: string; city: string; state: string; country: string }>;
+  addresses?: Array<{ address: string; city: string; state: string; country: string; fromYear?: number; toYear?: number }>;
   courtRecordResults?: Array<{
     addressIndex: number;
     address: string;
@@ -207,6 +207,8 @@ export interface Verification {
     stateCode: string;
     district: string;
     districtCode: string;
+    fromYear?: number;
+    toYear?: number;
     complexSearches: Array<{
       complexName: string;
       complexCode: string;
