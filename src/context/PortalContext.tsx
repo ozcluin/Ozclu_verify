@@ -48,7 +48,7 @@ export interface Verification {
   employments?: Array<{ companyName: string; position: string; joiningYear?: string; leavingYear?: string; employeeCode?: string }>;
   educationList?: Array<{ boardUniversity: string; courseName: string; passingYear?: string; rollNumber?: string }>;
   // Court Record Verification & Watchlist fields
-  type?: "identity" | "court_record" | "employment" | "education" | "interpol" | "passport" | "digital_address" | "rednotice_worldwide" | "saflii_court" | "saps_wanted" | "uk_court" | "malaysia_court" | "singapore_court" | "philippines_court";
+  type?: "identity" | "court_record" | "employment" | "education" | "interpol" | "passport" | "digital_address" | "rednotice_worldwide" | "saflii_court" | "saps_wanted" | "uk_court" | "malaysia_court" | "singapore_court" | "philippines_court" | "eswatini_court" | "ghana_court";
   source?: "portal" | "api";
   candidateDob?: string;
   birthCity?: string;
@@ -169,6 +169,18 @@ export interface Verification {
   philippinesCourtSummary?: string;
   philippinesCourtStatus?: string;
   philippinesCourtTotalResults?: number;
+  eswatiniCourtHasRecords?: boolean;
+  eswatiniCourtResults?: any[];
+  eswatiniCourtCompletedAt?: string;
+  eswatiniCourtSummary?: string;
+  eswatiniCourtStatus?: string;
+  eswatiniCourtTotalResults?: number;
+  ghanaCourtHasRecords?: boolean;
+  ghanaCourtResults?: any[];
+  ghanaCourtCompletedAt?: string;
+  ghanaCourtSummary?: string;
+  ghanaCourtStatus?: string;
+  ghanaCourtTotalResults?: number;
   courtCategory?: string;
   courtLocation?: string;
   caseType?: string;
@@ -421,6 +433,10 @@ export interface CompanySettings {
   singaporeCourtRate?: number;
   philippinesCourtEnabled?: boolean;
   philippinesCourtRate?: number;
+  eswatiniCourtEnabled?: boolean;
+  eswatiniCourtRate?: number;
+  ghanaCourtEnabled?: boolean;
+  ghanaCourtRate?: number;
 }
 
 export interface Organisation {
@@ -466,6 +482,10 @@ export interface Organisation {
   singaporeCourtRate?: number;
   philippinesCourtEnabled?: boolean;
   philippinesCourtRate?: number;
+  eswatiniCourtEnabled?: boolean;
+  eswatiniCourtRate?: number;
+  ghanaCourtEnabled?: boolean;
+  ghanaCourtRate?: number;
   employmentRates?: Record<string, number>;
   educationRates?: Record<string, number>;
   serviceTats?: Record<string, string>;
@@ -571,6 +591,38 @@ interface PortalContextType {
     idProofType?: string;
     idProofNumber?: string;
     addresses?: Array<{ address: string; city: string; state: string; country: string; fromYear?: number; toYear?: number }>;
+  }) => Promise<any>;
+  addEswatiniCourtVerification: (params: {
+    candidateName: string;
+    candidateDob: string;
+    birthCity?: string;
+    orgName: string;
+    requestingOrgName: string;
+    idProofFile?: string | null;
+    idProofFileName?: string;
+    candidateFatherName?: string;
+    candidateMotherName?: string;
+    candidateIsMarried?: boolean;
+    candidateHusbandName?: string;
+    gender?: string;
+    idProofType?: string;
+    idProofNumber?: string;
+  }) => Promise<any>;
+  addGhanaCourtVerification: (params: {
+    candidateName: string;
+    candidateDob: string;
+    birthCity?: string;
+    orgName: string;
+    requestingOrgName: string;
+    idProofFile?: string | null;
+    idProofFileName?: string;
+    candidateFatherName?: string;
+    candidateMotherName?: string;
+    candidateIsMarried?: boolean;
+    candidateHusbandName?: string;
+    gender?: string;
+    idProofType?: string;
+    idProofNumber?: string;
   }) => Promise<any>;
   addSapsWantedVerification: (params: {
     candidateName: string;
@@ -1268,6 +1320,80 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     return null;
   };
 
+  const addEswatiniCourtVerification = async (params: {
+    candidateName: string;
+    candidateDob: string;
+    birthCity?: string;
+    orgName: string;
+    requestingOrgName: string;
+    idProofFile?: string | null;
+    idProofFileName?: string;
+    candidateFatherName?: string;
+    candidateMotherName?: string;
+    candidateIsMarried?: boolean;
+    candidateHusbandName?: string;
+    gender?: string;
+    idProofType?: string;
+    idProofNumber?: string;
+  }) => {
+    try {
+      const res = await fetch("/api/portal-data", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "addEswatiniCourtVerification",
+          payload: params,
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        fetchAllData();
+        return data;
+      }
+    } catch (err) {
+      console.error("Failed creating eSwatini court verification:", err);
+    }
+    fetchAllData();
+    return null;
+  };
+
+  const addGhanaCourtVerification = async (params: {
+    candidateName: string;
+    candidateDob: string;
+    birthCity?: string;
+    orgName: string;
+    requestingOrgName: string;
+    idProofFile?: string | null;
+    idProofFileName?: string;
+    candidateFatherName?: string;
+    candidateMotherName?: string;
+    candidateIsMarried?: boolean;
+    candidateHusbandName?: string;
+    gender?: string;
+    idProofType?: string;
+    idProofNumber?: string;
+  }) => {
+    try {
+      const res = await fetch("/api/portal-data", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "addGhanaCourtVerification",
+          payload: params,
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        fetchAllData();
+        return data;
+      }
+    } catch (err) {
+      console.error("Failed creating Ghana court verification:", err);
+    }
+    fetchAllData();
+    return null;
+  };
+
   const addSapsWantedVerification = async (params: {
     candidateName: string;
     candidateForename?: string;
@@ -1734,6 +1860,8 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         addInterpolVerification,
         addRednoticeWorldwideVerification,
         addSafliiCourtVerification,
+        addEswatiniCourtVerification,
+        addGhanaCourtVerification,
         addSapsWantedVerification,
         addUkCourtVerification,
         addMalaysiaCourtVerification,

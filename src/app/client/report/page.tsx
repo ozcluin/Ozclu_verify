@@ -463,7 +463,7 @@ function ReportContent() {
                               </span>
                             </td>
                             <td className="p-2 border-r border-slate-200 font-medium text-slate-700">{att.mode || "Digital"}</td>
-                            <td className="p-2 text-[10px] text-slate-660 whitespace-pre-line font-medium leading-normal">
+                            <td className="p-2 text-[10px] text-slate-600 whitespace-pre-line font-medium leading-normal">
                               {att.notes || `Verifier: ${att.verifier || "System Analyst"}`}
                             </td>
                           </tr>

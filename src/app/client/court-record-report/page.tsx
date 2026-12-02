@@ -113,35 +113,6 @@ function CourtRecordReportContent() {
   const results = verification.courtRecordResults || [];
   const isSearchComplete = verification.courtRecordStatus === "completed" || verification.courtRecordStatus === "error" || verification.courtRecordStatus === "needs_admin_retry";
 
-  const getVerificationYear = () => {
-    try {
-      const d = new Date(verification.courtRecordCompletedAt || verification.date);
-      if (!isNaN(d.getTime())) return d.getFullYear();
-    } catch {}
-    return new Date().getFullYear();
-  };
-  const verificationYear = getVerificationYear();
-
-  const getVerificationYearRange = () => {
-    const defaultYearsBack = 3;
-    const currentYear = new Date().getFullYear();
-    if (!verification.addresses || !Array.isArray(verification.addresses) || verification.addresses.length === 0) {
-      return { fromYear: currentYear - defaultYearsBack + 1, toYear: currentYear };
-    }
-    let minFrom = Infinity;
-    let maxTo = -Infinity;
-    for (const addr of verification.addresses) {
-      const toYr = addr.toYear || currentYear;
-      const fromYr = addr.fromYear || (toYr - defaultYearsBack + 1);
-      if (fromYr < minFrom) minFrom = fromYr;
-      if (toYr > maxTo) maxTo = toYr;
-    }
-    if (minFrom === Infinity) minFrom = currentYear - defaultYearsBack + 1;
-    if (maxTo === -Infinity) maxTo = currentYear;
-    return { fromYear: minFrom, toYear: maxTo };
-  };
-  const { fromYear, toYear } = getVerificationYearRange();
-
   const verdictColor = hasRecords ? "text-rose-700" : "text-emerald-700";
   const verdictBg = hasRecords ? "bg-rose-50 border-rose-200" : "bg-emerald-50 border-emerald-200";
   const verdictText = hasRecords
@@ -313,7 +284,6 @@ function CourtRecordReportContent() {
               <div>Search Status: <span className={`font-bold uppercase ${isSearchComplete ? "text-emerald-600" : "text-amber-500"}`}>
                 {isSearchComplete ? "Completed" : "In Progress"}
               </span></div>
-              <div>Verification Year Span: <span className="text-slate-900 font-mono">{fromYear} — {toYear} ({toYear - fromYear + 1} Years)</span></div>
             </div>
             <div className="flex items-center justify-between sm:justify-end gap-4 text-left sm:text-right">
               <div className="space-y-1.5">
@@ -397,7 +367,7 @@ function CourtRecordReportContent() {
                   Searched {totalComplexes} court complex(es) across {results.length} district(s)
                 </p>
                 <p className="text-[10px] text-slate-500 mt-2 font-medium leading-relaxed max-w-[480px]">
-                  This report is generated through a secure verification process using the information provided by the candidate against records available on the eCourts India system for the period {fromYear}–{toYear}. The search is conducted in accordance with applicable Indian laws, including the Information Technology Act, 2000, and the Code of Civil Procedure, 1908.
+                  This report is generated through a secure verification process using the information provided by the candidate against records available on the eCourts India system. The search is conducted in accordance with applicable Indian laws, including the Information Technology Act, 2000, and the Code of Civil Procedure, 1908.
                 </p>
               </div>
               <div className="flex-shrink-0 flex flex-col items-center gap-0.5 bg-white border border-slate-200/80 p-2 rounded-lg shadow-sm">

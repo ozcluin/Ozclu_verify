@@ -354,6 +354,52 @@ const API_ENDPOINTS: EndpointExample[] = [
     notes: "Optional: filter by court ('Supreme Court', 'State Courts', 'Family Justice Courts'), hearingType, judgeName, lawFirm."
   },
   {
+    id: "eswatini-court",
+    category: "verification",
+    name: "Eswatini Court Records Check",
+    method: "POST",
+    path: "/api/v1/external/verify/eswatini-court",
+    description: "Official EswatiniLII judicial database search across Supreme Court, High Court, and Industrial Court judgments.",
+    requestCurl: `curl -X POST https://verify.ozclu.in/api/v1/external/verify/eswatini-court \\
+  -H "Authorization: Bearer sk_live_YOUR_KEY_HERE" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "candidateName": "Thabo Dlamini",
+    "candidateDob": "1988-04-12",
+    "birthCity": "Mbabane"
+  }'`,
+    sampleResponse: {
+      success: true,
+      requestId: "ESW290926-0001",
+      status: "processing",
+      message: "Eswatini Court check initiated. Results will be available via the status endpoint."
+    },
+    notes: "Queries the official EswatiniLII judgments repository. Returns citations, court division, flynotes, and judgment links."
+  },
+  {
+    id: "ghana-court",
+    category: "verification",
+    name: "Ghana Court Records Check",
+    method: "POST",
+    path: "/api/v1/external/verify/ghana-court",
+    description: "Official Ghana Legal Information Institute (GhaLII) judicial database search across Supreme Court, Court of Appeal, High Court, and Circuit Court judgments.",
+    requestCurl: `curl -X POST https://verify.ozclu.in/api/v1/external/verify/ghana-court \\
+  -H "Authorization: Bearer sk_live_YOUR_KEY_HERE" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "candidateName": "Kwame Mensah",
+    "candidateDob": "1990-06-15",
+    "birthCity": "Accra"
+  }'`,
+    sampleResponse: {
+      success: true,
+      requestId: "GHA290926-0001",
+      status: "processing",
+      message: "Ghana Court check initiated. Results will be available via the status endpoint."
+    },
+    notes: "Queries the official GhaLII judgments repository. Returns citations, court division, flynotes, and judgment links."
+  },
+  {
     id: "employment",
     category: "verification",
     name: "Employment Verification",

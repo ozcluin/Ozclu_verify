@@ -80,6 +80,10 @@ function BillableSummaryContent() {
       ? (organisation?.singaporeCourtRate !== undefined ? organisation.singaporeCourtRate : 20)
       : verType === "philippines_court"
       ? ((organisation as any)?.philippinesCourtRate !== undefined ? (organisation as any).philippinesCourtRate : 20)
+      : verType === "eswatini_court"
+      ? ((organisation as any)?.eswatiniCourtRate !== undefined ? (organisation as any).eswatiniCourtRate : 20)
+      : verType === "ghana_court"
+      ? ((organisation as any)?.ghanaCourtRate !== undefined ? (organisation as any).ghanaCourtRate : 20)
       : verType === "interpol"
       ? (organisation?.interpolRate !== undefined ? organisation.interpolRate : 10)
       : verType === "employment"
@@ -308,6 +312,10 @@ function BillableSummaryContent() {
                     ? "Singapore Court Check"
                     : verType === "philippines_court"
                     ? "Philippines Court Check"
+                    : verType === "eswatini_court"
+                    ? "Eswatini Court Check"
+                    : verType === "ghana_court"
+                    ? "Ghana Court Check"
                     : verType === "employment"
                     ? "Employment Check"
                     : verType === "education"
@@ -333,6 +341,10 @@ function BillableSummaryContent() {
                     ? (organisation?.singaporeCourtRate !== undefined ? organisation.singaporeCourtRate : 20)
                     : verType === "philippines_court"
                     ? ((organisation as any)?.philippinesCourtRate !== undefined ? (organisation as any).philippinesCourtRate : 20)
+                    : verType === "eswatini_court"
+                    ? ((organisation as any)?.eswatiniCourtRate !== undefined ? (organisation as any).eswatiniCourtRate : 20)
+                    : verType === "ghana_court"
+                    ? ((organisation as any)?.ghanaCourtRate !== undefined ? (organisation as any).ghanaCourtRate : 20)
                     : verType === "interpol"
                     ? (organisation?.interpolRate !== undefined ? organisation.interpolRate : 10)
                     : verType === "employment"

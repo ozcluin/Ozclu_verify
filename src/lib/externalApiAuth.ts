@@ -33,6 +33,8 @@ export interface ApiAuthResult {
     malaysiaCourtRate?: number;
     singaporeCourtRate?: number;
     philippinesCourtRate?: number;
+    eswatiniCourtRate?: number;
+    ghanaCourtRate?: number;
     // Per-service enabled flags
     identityEnabled?: boolean;
     courtRecordEnabled?: boolean;
@@ -48,6 +50,8 @@ export interface ApiAuthResult {
     malaysiaCourtEnabled?: boolean;
     singaporeCourtEnabled?: boolean;
     philippinesCourtEnabled?: boolean;
+    eswatiniCourtEnabled?: boolean;
+    ghanaCourtEnabled?: boolean;
     apiEnabled?: boolean;
   };
   apiKey: {
@@ -79,6 +83,8 @@ const CHECK_TYPE_RATE_MAP: Record<string, string> = {
   malaysia_court: "malaysiaCourtRate",
   singapore_court: "singaporeCourtRate",
   philippines_court: "philippinesCourtRate",
+  eswatini_court: "eswatiniCourtRate",
+  ghana_court: "ghanaCourtRate",
 };
 
 /** Map check type to the org field that holds its enabled flag */
@@ -97,6 +103,8 @@ const CHECK_TYPE_ENABLED_MAP: Record<string, string> = {
   malaysia_court: "malaysiaCourtEnabled",
   singapore_court: "singaporeCourtEnabled",
   philippines_court: "philippinesCourtEnabled",
+  eswatini_court: "eswatiniCourtEnabled",
+  ghana_court: "ghanaCourtEnabled",
 };
 
 // ─── Auth Functions ──────────────────────────────────────────────
@@ -198,6 +206,8 @@ export async function authenticateApiKey(
       malaysiaCourtRate: org.malaysiaCourtRate,
       singaporeCourtRate: org.singaporeCourtRate,
       philippinesCourtRate: org.philippinesCourtRate,
+      eswatiniCourtRate: org.eswatiniCourtRate,
+      ghanaCourtRate: org.ghanaCourtRate,
       identityEnabled: org.identityEnabled,
       courtRecordEnabled: org.courtRecordEnabled,
       employmentEnabled: org.employmentEnabled,
@@ -212,6 +222,8 @@ export async function authenticateApiKey(
       malaysiaCourtEnabled: org.malaysiaCourtEnabled,
       singaporeCourtEnabled: org.singaporeCourtEnabled,
       philippinesCourtEnabled: org.philippinesCourtEnabled,
+      eswatiniCourtEnabled: org.eswatiniCourtEnabled,
+      ghanaCourtEnabled: org.ghanaCourtEnabled,
       apiEnabled: org.apiEnabled !== false,
     },
     apiKey: {

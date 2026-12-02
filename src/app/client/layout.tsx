@@ -173,7 +173,9 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
     pathname.includes("/client/uk-court-report") ||
     pathname.includes("/client/malaysia-court-report") ||
     pathname.includes("/client/singapore-court-report") ||
-    pathname.includes("/client/philippines-court-report")
+    pathname.includes("/client/philippines-court-report") ||
+    pathname.includes("/client/eswatini-court-report") ||
+    pathname.includes("/client/ghana-court-report")
   ) {
     return <>{children}</>;
   }

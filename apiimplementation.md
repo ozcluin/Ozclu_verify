@@ -29,13 +29,14 @@
      10. [Malaysia Court Check — eJudgment (`/api/v1/external/verify/malaysia-court`)](#10-malaysia-court-check--ejudgment)
      11. [Philippines Court of Appeals Check (`/api/v1/external/verify/philippines-court`)](#11-philippines-court-of-appeals-check)
      12. [Singapore Judiciary Court Check (`/api/v1/external/verify/singapore-court`)](#12-singapore-judiciary-court-check)
-     13. [Employment Verification (`/api/v1/external/verify/employment`)](#13-employment-verification)
-     14. [Education Verification (`/api/v1/external/verify/education`)](#14-education-verification)
+     13. [Eswatini Court Check — EswatiniLII (`/api/v1/external/verify/eswatini-court`)](#13-eswatini-court-check--eswatinilii)
+     14. [Employment Verification (`/api/v1/external/verify/employment`)](#14-employment-verification)
+     15. [Education Verification (`/api/v1/external/verify/education`)](#15-education-verification)
    - [Retrieval & Status Endpoints (GET)](#retrieval--status-endpoints-get)
-     15. [Verification Status Polling (`/api/v1/external/status/{requestId}`)](#15-verification-status-polling)
-     16. [Download Completed Report JSON (`/api/v1/external/report/{requestId}`)](#16-download-completed-report-json)
-     17. [Download Completed Report as PDF/HTML (`/api/v1/external/report/{requestId}/pdf`)](#17-download-completed-report-as-pdfhtml)
-     18. [List Organisation Verifications (`/api/v1/external/list`)](#18-list-organisation-verifications)
+     16. [Verification Status Polling (`/api/v1/external/status/{requestId}`)](#16-verification-status-polling)
+     17. [Download Completed Report JSON (`/api/v1/external/report/{requestId}`)](#17-download-completed-report-json)
+     18. [Download Completed Report as PDF/HTML (`/api/v1/external/report/{requestId}/pdf`)](#18-download-completed-report-as-pdfhtml)
+     19. [List Organisation Verifications (`/api/v1/external/list`)](#19-list-organisation-verifications)
 7. [Internal & Search Proxy Endpoints](#7-internal--search-proxy-endpoints)
 8. [Database Schemas & Data Models](#8-database-schemas--data-models)
 9. [Error Code Matrix & Troubleshooting Guide](#9-error-code-matrix--troubleshooting-guide)
@@ -193,7 +194,7 @@ Every API invocation is metered and audited in the MongoDB collection `api_usage
 | 2 | Court Record (eCourts India) | `POST` | `/api/v1/external/verify/court-record` | Asynchronous Scraper | Billed |
 | 3 | Indian Passport Status | `POST` | `/api/v1/external/verify/passport` | Synchronous Gov API | Billed |
 | 4 | Digital Address Verification | `POST` | `/api/v1/external/verify/digital-address` | Async Geo-Selfie Link | Billed |
-| 5 | Interpol Wanted Notice Check | `POST` | `/api/v1/external/verify/interpol` | Instant Database Check | Billed |
+| 5 | Interpol Red Notice Check | `POST` | `/api/v1/external/verify/interpol` | Instant Database Check | Billed |
 | 6 | Worldwide Red Notice Check | `POST` | `/api/v1/external/verify/rednotice` | Instant Database Check | Billed |
 | 7 | South African Court (SAFLII) | `POST` | `/api/v1/external/verify/saflii-court` | Asynchronous Scraper | Billed |
 | 8 | SAPS Wanted Persons | `POST` | `/api/v1/external/verify/saps-wanted` | Instant Database Check | Billed |
@@ -521,7 +522,36 @@ Every API invocation is metered and audited in the MongoDB collection `api_usage
 
 ---
 
-#### 13. Employment Verification
+#### 13. Eswatini Court Check — EswatiniLII
+- **Endpoint**: `POST /api/v1/external/verify/eswatini-court`
+- **Description**: Official Eswatini Legal Information Institute (EswatiniLII) judicial database search across Supreme Court, High Court, and Industrial Court judgments.
+- **Request Body**:
+  ```json
+  {
+    "candidateName": "Thabo Dlamini",
+    "candidateDob": "1988-04-12",
+    "birthCity": "Mbabane",
+    "candidateFatherName": "Mandla Dlamini",
+    "candidateMotherName": "Nomsa Dlamini",
+    "gender": "Male",
+    "idProofType": "National ID",
+    "idProofNumber": "SZ-928173",
+    "requestingOrgName": "Acme Corp"
+  }
+  ```
+- **Response (`200 OK`)**:
+  ```json
+  {
+    "success": true,
+    "requestId": "ESW290926-0001",
+    "status": "processing",
+    "message": "Eswatini Court check initiated. Results will be available via the status endpoint."
+  }
+  ```
+
+---
+
+#### 14. Employment Verification
 - **Endpoint**: `POST /api/v1/external/verify/employment`
 - **Description**: Submits past employment tenures and job designations. Setting `skipCandidateLogin: true` allows ATS/HRMS systems to feed employer data directly.
 - **Request Body**:
@@ -555,7 +585,7 @@ Every API invocation is metered and audited in the MongoDB collection `api_usage
 
 ---
 
-#### 14. Education Verification
+#### 15. Education Verification
 - **Endpoint**: `POST /api/v1/external/verify/education`
 - **Description**: Submits academic qualification and degree certificate data for university registrar validation.
 - **Request Body**:
@@ -589,7 +619,7 @@ Every API invocation is metered and audited in the MongoDB collection `api_usage
 
 ### Retrieval & Status Endpoints (GET)
 
-#### 15. Verification Status Polling
+#### 16. Verification Status Polling
 - **Endpoint**: `GET /api/v1/external/status/{requestId}`
 - **Billing Cost**: **$0.00 (Always Free)**
 - **Description**: Returns live lifecycle status, sub-status indicators, and timestamps. Recommended polling interval is 5 to 10 seconds.
@@ -613,7 +643,7 @@ Every API invocation is metered and audited in the MongoDB collection `api_usage
 
 ---
 
-#### 16. Download Completed Report JSON
+#### 17. Download Completed Report JSON
 - **Endpoint**: `GET /api/v1/external/report/{requestId}`
 - **Billing Cost**: **$0.00 (Always Free)**
 - **Description**: Fetches sanitized verification report JSON once the check has reached `Completed` status.
@@ -643,7 +673,7 @@ Every API invocation is metered and audited in the MongoDB collection `api_usage
 
 ---
 
-#### 17. Download Completed Report as PDF/HTML
+#### 18. Download Completed Report as PDF/HTML
 - **Endpoint**: `GET /api/v1/external/report/{requestId}/pdf`
 - **Billing Cost**: **$0.00 (Always Free)**
 - **Description**: Returns a self-contained, print-optimized HTML report document (`Content-Disposition: attachment`).
@@ -657,7 +687,7 @@ Every API invocation is metered and audited in the MongoDB collection `api_usage
 
 ---
 
-#### 18. List Organisation Verifications
+#### 19. List Organisation Verifications
 - **Endpoint**: `GET /api/v1/external/list?page=1&limit=20&status=Completed`
 - **Billing Cost**: **$0.00 (Always Free)**
 - **Query Parameters**:

@@ -64,7 +64,7 @@ interface CourtPersonalDetailsFieldsProps {
   // General Props
   disabled?: boolean;
   onError?: (msg: string) => void;
-  colorTheme?: "emerald" | "indigo" | "rose" | "amber" | "teal";
+  colorTheme?: "emerald" | "indigo" | "rose" | "amber" | "teal" | "blue";
 }
 
 const getCuratedStatesForCountry = (
@@ -160,6 +160,36 @@ const getCuratedStatesForCountry = (
     return [...primaryPh, ...restPh];
   }
 
+  if (countryName === "Eswatini" || countryName === "Swaziland") {
+    return [
+      { name: "Hhohho (Mbabane, Piggs Peak)", code: "HH" },
+      { name: "Manzini (Manzini, Matsapha)", code: "MA" },
+      { name: "Lubombo (Siteki, Big Bend)", code: "LU" },
+      { name: "Shiselweni (Nhlangano, Hlatikulu)", code: "SH" },
+    ];
+  }
+
+  if (countryName === "Ghana") {
+    return [
+      { name: "Greater Accra Region", code: "GA" },
+      { name: "Ashanti Region", code: "AH" },
+      { name: "Central Region", code: "CP" },
+      { name: "Eastern Region", code: "EP" },
+      { name: "Western Region", code: "WP" },
+      { name: "Western North Region", code: "WN" },
+      { name: "Volta Region", code: "VR" },
+      { name: "Oti Region", code: "OT" },
+      { name: "Northern Region", code: "NP" },
+      { name: "Savannah Region", code: "SV" },
+      { name: "North East Region", code: "NE" },
+      { name: "Upper East Region", code: "UE" },
+      { name: "Upper West Region", code: "UW" },
+      { name: "Bono Region", code: "BO" },
+      { name: "Bono East Region", code: "BE" },
+      { name: "Ahafo Region", code: "AF" },
+    ];
+  }
+
   const countryObj = Country.getAllCountries().find(
     (c) => c.name.toLowerCase() === countryName.toLowerCase()
   );
@@ -187,6 +217,46 @@ const getCuratedCitiesForState = (
       name: d.name,
       value: d.value,
     }));
+  }
+
+  if (countryName === "Eswatini" || countryName === "Swaziland") {
+    const eswCities: Record<string, string[]> = {
+      "HH": ["Mbabane", "Piggs Peak", "Lobamba", "Bulembu", "Nkhaba", "Hhukwini"],
+      "MA": ["Manzini", "Matsapha", "Malkerns", "Bhunya", "Mhlambanyatsi", "Sidvokodvo", "Ekukhanyeni", "Kwaluseni", "Ngwempisi", "Ntondozi"],
+      "LU": ["Siteki", "Big Bend", "Mhlume", "Simunye", "Tshaneni", "Lomahasha", "Nsoko", "Vuvulane", "Dvokodvweni"],
+      "SH": ["Nhlangano", "Hlatikulu", "Lavumisa", "Hluti", "Kubuta", "Matsanjeni", "Ngudzeni", "Nkwene", "Sigwe", "Zombodze"],
+    };
+    const cleanCode = stateNameOrCode.startsWith("Other:") ? stateNameOrCode.substring(6) : stateNameOrCode;
+    const list = eswCities[cleanCode] || eswCities[stateNameOrCode] || [];
+    if (list.length > 0) {
+      return list.map(c => ({ name: c, value: c }));
+    }
+  }
+
+  if (countryName === "Ghana") {
+    const ghCities: Record<string, string[]> = {
+      "GA": ["Accra", "Tema", "Madina", "Adenta", "Ashaiman", "Ga East", "Ga West", "Teshie", "Nungua", "Kasoa (Border)", "Dome", "Achimota", "Osu", "Labadi"],
+      "AH": ["Kumasi", "Obuasi", "Ejisu", "Mampong", "Konongo", "Tafo", "Asokwa", "Bekwai", "Offinso", "Tepa"],
+      "CP": ["Cape Coast", "Winneba", "Kasoa", "Mankessim", "Elmina", "Saltpond", "Swedru", "Dunkwa-on-Offin"],
+      "EP": ["Koforidua", "Nkawkaw", "Suhum", "Akosombo", "Nsawam", "Oda (Akim Oda)", "Asamankese", "Somanya", "Kibi"],
+      "WP": ["Sekondi-Takoradi", "Tarkwa", "Axim", "Prestea", "Elubo", "Bogoso", "Shama", "Half Assini"],
+      "WN": ["Sefwi Wiawso", "Bibiani", "Juaboso", "Bodi", "Enchi", "Dadieso"],
+      "VR": ["Ho", "Keta", "Hohoe", "Aflao", "Anloga", "Sogakope", "Kpando", "Dzodze", "Akatsi"],
+      "OT": ["Dambai", "Nkwanta", "Jasikan", "Kadjebi", "Kete Krachi", "Chinderi"],
+      "NP": ["Tamale", "Yendi", "Savelugu", "Bimbilla", "Gushegu", "Kumbungu"],
+      "SV": ["Damongo", "Salaga", "Bole", "Buipe", "Sawla", "Daboya"],
+      "NE": ["Nalerigu", "Walewale", "Gambaga", "Bunkpurugu", "Chereponi"],
+      "UE": ["Bolgatanga", "Navrongo", "Bawku", "Paga", "Zebilla", "Bongo"],
+      "UW": ["Wa", "Lawra", "Jirapa", "Nandom", "Tumu", "Nadawli"],
+      "BO": ["Sunyani", "Berekum", "Dormaa Ahenkro", "Wenchi", "Sampa"],
+      "BE": ["Techiman", "Kintampo", "Atebubu", "Nkoranza", "Yeji", "Prang"],
+      "AF": ["Goaso", "Duayaw Nkwanta", "Bechem", "Kenyasi", "Hwidiem"],
+    };
+    const cleanCode = stateNameOrCode.startsWith("Other:") ? stateNameOrCode.substring(6) : stateNameOrCode;
+    const list = ghCities[cleanCode] || ghCities[stateNameOrCode] || [];
+    if (list.length > 0) {
+      return list.map(c => ({ name: c, value: c }));
+    }
   }
 
   if (countryName === "Singapore") {
@@ -632,6 +702,8 @@ export default function CourtPersonalDetailsFields({
       ? "focus:ring-amber-500/20 focus:border-[#78350f]"
       : colorTheme === "teal"
       ? "focus:ring-teal-500/20 focus:border-teal-600"
+      : colorTheme === "blue"
+      ? "focus:ring-blue-500/20 focus:border-blue-600"
       : "focus:ring-emerald-500/20 focus:border-emerald-600";
 
   const themeSwitchBg =
@@ -643,6 +715,8 @@ export default function CourtPersonalDetailsFields({
       ? "bg-[#78350f]"
       : colorTheme === "teal"
       ? "bg-teal-600"
+      : colorTheme === "blue"
+      ? "bg-blue-600"
       : "bg-emerald-600";
 
   const themeSwitchText =
@@ -654,6 +728,8 @@ export default function CourtPersonalDetailsFields({
       ? "text-[#78350f]"
       : colorTheme === "teal"
       ? "text-teal-800"
+      : colorTheme === "blue"
+      ? "text-blue-800"
       : "text-emerald-800";
 
   const sortedIndianStates = [...INDIAN_STATES].sort((a, b) => a.name.localeCompare(b.name));
@@ -730,6 +806,8 @@ export default function CourtPersonalDetailsFields({
                     ? "bg-amber-500"
                     : colorTheme === "teal"
                     ? "bg-teal-500"
+                    : colorTheme === "blue"
+                    ? "bg-blue-500"
                     : "bg-emerald-500"
                 }`}
               />
@@ -1027,6 +1105,8 @@ export default function CourtPersonalDetailsFields({
                       ? "text-[#78350f] bg-amber-50 border-amber-200"
                       : colorTheme === "teal"
                       ? "text-teal-800 bg-teal-50 border-teal-200"
+                      : colorTheme === "blue"
+                      ? "text-blue-800 bg-blue-50 border-blue-200"
                       : "text-emerald-800 bg-emerald-50 border-emerald-200"
                   }`}
                 >

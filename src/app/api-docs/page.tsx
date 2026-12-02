@@ -314,6 +314,25 @@ const ENDPOINTS: EndpointDoc[] = [
     }
   },
   {
+    id: "eswatini-court",
+    category: "verify",
+    method: "POST",
+    path: "/api/v1/external/verify/eswatini-court",
+    name: "Eswatini Court Check",
+    description: "Searches EswatiniLII judicial database across Supreme Court, High Court, and Industrial Court judgments.",
+    requestBody: {
+      candidateName: "Thabo Dlamini",
+      candidateDob: "1988-04-12",
+      birthCity: "Mbabane"
+    },
+    responseExample: {
+      success: true,
+      requestId: "ESW290926-0001",
+      status: "processing",
+      message: "Eswatini Court check initiated. Results will be available via the status endpoint."
+    }
+  },
+  {
     id: "status",
     category: "retrieve",
     method: "GET",

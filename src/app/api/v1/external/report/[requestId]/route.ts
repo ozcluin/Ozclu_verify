@@ -54,6 +54,8 @@ export async function GET(
     verification.malaysiaCourtStatus === "completed" ||
     verification.philippinesCourtStatus === "completed" ||
     verification.singaporeCourtStatus === "completed" ||
+    verification.eswatiniCourtStatus === "completed" ||
+    verification.ghanaCourtStatus === "completed" ||
     verification.sapsWantedStatus === "completed" ||
     verification.sapsWantedStatus === "cleared_by_attorney" ||
     verification.sapsWantedStatus === "confirmed_wanted" ||
@@ -90,6 +92,8 @@ export async function GET(
     uk_court: "uk-court-report",
     malaysia_court: "malaysia-court-report",
     saflii_court: "saflii-court-report",
+    eswatini_court: "eswatini-court-report",
+    ghana_court: "ghana-court-report",
     saps_wanted: "saps-wanted-report",
     interpol: "interpol-report",
     rednotice_worldwide: "rednotice-worldwide-report",

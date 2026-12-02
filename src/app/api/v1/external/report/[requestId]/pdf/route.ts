@@ -56,7 +56,8 @@ function renderCourtRecordSection(v: any): string {
   const addresses = Array.isArray(v.addresses)
     ? v.addresses.map((a: any) => `${esc(a.city || a.district || "")}, ${esc(a.state || "")}`).join("; ")
     : "—";
-  return `
+
+  let html = `
     <div class="section">
       <h2>Court Record (eCourts India) Details</h2>
       <table class="details-table">
@@ -67,6 +68,49 @@ function renderCourtRecordSection(v: any): string {
         <tr><td class="label">Summary</td><td>${esc(v.courtRecordSummary)}</td></tr>
       </table>
     </div>`;
+
+  const results = Array.isArray(v.courtRecordResults) ? v.courtRecordResults : [];
+  if (results.length > 0) {
+    html += results.map((addrResult: any, idx: number) => {
+      const complexes = (addrResult.complexSearches || []).filter((cs: any) => !cs.error);
+      const allCases = complexes.flatMap((cs: any) =>
+        (cs.cases || []).map((c: any) => ({
+          complexName: cs.complexName || cs.establishmentName || "Court Complex",
+          caseNumber: c.caseNumber || "—",
+          petitioner: c.petitioner || "—",
+          respondent: c.respondent || "—",
+          orderDate: c.orderDate || "—",
+        }))
+      );
+      const headerLabel = `Address #${idx + 1}: ${esc(addrResult.city || addrResult.district || "")}, ${esc(addrResult.state || "")}`;
+      if (allCases.length === 0) {
+        return `
+          <div class="section">
+            <h2>${headerLabel} (${complexes.length} complex(es) searched)</h2>
+            <p class="no-records">No matching court orders found across searched complexes — Verified Clear ✓</p>
+          </div>`;
+      }
+      const rows = allCases.map((c: any, cIdx: number) => `
+        <tr>
+          <td>${cIdx + 1}</td>
+          <td>${esc(c.complexName)}</td>
+          <td>${esc(c.caseNumber)}</td>
+          <td>${esc(c.petitioner)}</td>
+          <td>${esc(c.respondent)}</td>
+          <td>${esc(c.orderDate)}</td>
+        </tr>`).join("");
+      return `
+        <div class="section">
+          <h2>${headerLabel} — ${allCases.length} Case(s) Found</h2>
+          <table class="records-table">
+            <thead><tr><th>#</th><th>Court Complex</th><th>Case Number</th><th>Petitioner</th><th>Respondent</th><th>Order Date</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>`;
+    }).join("");
+  }
+
+  return html;
 }
 
 function renderCourtResultsTable(results: any[], titleLabel: string): string {
@@ -77,16 +121,100 @@ function renderCourtResultsTable(results: any[], titleLabel: string): string {
     <tr>
       <td>${i + 1}</td>
       <td>${esc(r.caseNo || r.caseNumber || "—")}</td>
-      <td>${esc(r.caseTitle || r.title || r.caseName || "—")}</td>
-      <td>${esc(r.station || r.court || r.venue || "—")}</td>
-      <td>${esc(r.decisionStatus || r.hearingType || r.status || "—")}</td>
+      <td>${esc(r.caseTitle || r.title || r.parties || r.rawParties || r.caseName || "—")}</td>
+      <td>${esc(r.station || r.court || r.courtLevel || r.venue || "—")}</td>
+      <td>${esc(r.decisionStatus || r.hearingType || r.status || r.dateOfResult || r.date || "—")}</td>
     </tr>`).join("");
 
   return `
     <div class="section">
       <h2>${esc(titleLabel)} — ${results.length} Record(s) Found</h2>
       <table class="records-table">
-        <thead><tr><th>#</th><th>Case No</th><th>Title / Parties</th><th>Court / Station</th><th>Status</th></tr></thead>
+        <thead><tr><th>#</th><th>Case No</th><th>Title / Parties</th><th>Court / Station</th><th>Status / Date</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+}
+
+function renderSapsWantedSection(v: any): string {
+  const matches = Array.isArray(v.sapsWantedMatches) ? v.sapsWantedMatches : [];
+  if (matches.length === 0) {
+    return `<div class="section"><h2>SAPS Wanted Persons Check</h2><p class="no-records">No SAPS Wanted Persons match found — Verified Clear ✓</p></div>`;
+  }
+  const rows = matches.map((m: any, i: number) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td>${esc(m.name || m.title || "—")}</td>
+      <td>${esc(m.crime || m.offence || m.category || "—")}</td>
+      <td>${esc(m.station || m.province || m.location || "—")}</td>
+      <td>${esc(m.status || v.sapsWantedStatus || "Flagged")}</td>
+    </tr>`).join("");
+  return `
+    <div class="section">
+      <h2>SAPS Wanted Persons Check — ${matches.length} Match(es)</h2>
+      <table class="records-table">
+        <thead><tr><th>#</th><th>Name</th><th>Crime / Offence</th><th>Station / Province</th><th>Status</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+}
+
+function renderDigitalAddressSection(v: any): string {
+  const d = v.digitalAddressData || {};
+  return `
+    <div class="section">
+      <h2>Digital Address Verification</h2>
+      <table class="details-table">
+        <tr><td class="label">Declared Address</td><td>${esc(d.currentAddress || v.candidateAddress)}</td></tr>
+        <tr><td class="label">Permanent Address</td><td>${esc(d.permanentAddress || v.permanentAddress)}</td></tr>
+        <tr><td class="label">Selfie Coordinates</td><td>${d.selfieGeoLat && d.selfieGeoLng ? `${esc(d.selfieGeoLat)}, ${esc(d.selfieGeoLng)}` : "—"}</td></tr>
+        <tr><td class="label">Captured At</td><td>${esc(d.selfieTimestamp || v.digitalAddressSubmittedAt)}</td></tr>
+        <tr><td class="label">Consent Recorded</td><td>${d.consentGiven ? "Yes" : "—"}</td></tr>
+      </table>
+    </div>`;
+}
+
+function renderEmploymentSection(v: any): string {
+  const items = Array.isArray(v.employments) && v.employments.length > 0
+    ? v.employments
+    : (v.employmentData ? [v.employmentData] : []);
+  if (items.length === 0) return renderGenericSection(v);
+  const rows = items.map((e: any, i: number) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td>${esc(e.companyName || "—")}</td>
+      <td>${esc(e.position || "—")}</td>
+      <td>${esc([e.employmentPeriodFrom || e.joiningYear, e.employmentPeriodTo || e.leavingYear].filter(Boolean).join(" – ") || "—")}</td>
+      <td>${esc(e.country || "—")}</td>
+    </tr>`).join("");
+  return `
+    <div class="section">
+      <h2>Employment Verification (${items.length} Record(s))</h2>
+      <table class="records-table">
+        <thead><tr><th>#</th><th>Company</th><th>Position</th><th>Period</th><th>Country</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+}
+
+function renderEducationSection(v: any): string {
+  const items = Array.isArray(v.educationList) && v.educationList.length > 0
+    ? v.educationList
+    : (Array.isArray(v.educations) && v.educations.length > 0 ? v.educations : (v.educationData ? [v.educationData] : []));
+  if (items.length === 0) return renderGenericSection(v);
+  const rows = items.map((e: any, i: number) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td>${esc(e.courseName || "—")}</td>
+      <td>${esc(e.boardUniversity || e.institutionName || "—")}</td>
+      <td>${esc(e.rollNumber || "—")}</td>
+      <td>${esc(e.passingYear || "—")}</td>
+    </tr>`).join("");
+  return `
+    <div class="section">
+      <h2>Education Verification (${items.length} Credential(s))</h2>
+      <table class="records-table">
+        <thead><tr><th>#</th><th>Course / Degree</th><th>Board / Institution</th><th>Roll Number</th><th>Year</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
     </div>`;
@@ -169,6 +297,24 @@ function buildReportBody(v: any): string {
     case "saflii_court":
       html += renderCourtResultsTable(v.safliiCourtResults, "South African Court (SAFLII) Records");
       break;
+    case "eswatini_court":
+      html += renderCourtResultsTable(v.eswatiniCourtResults, "Eswatini Court (EswatiniLII) Records");
+      break;
+    case "ghana_court":
+      html += renderCourtResultsTable(v.ghanaCourtResults, "Ghana Court (GhaLII) Records");
+      break;
+    case "saps_wanted":
+      html += renderSapsWantedSection(v);
+      break;
+    case "digital_address":
+      html += renderDigitalAddressSection(v);
+      break;
+    case "employment":
+      html += renderEmploymentSection(v);
+      break;
+    case "education":
+      html += renderEducationSection(v);
+      break;
     case "passport":
       html += renderPassportSection(v);
       break;
@@ -194,7 +340,7 @@ function buildReportBody(v: any): string {
 
 // ─── Main HTML document generator ────────────────────────────────
 function generateReportHtml(v: any, orgName: string): string {
-  const reportDate = formatDate(v.completedAt || v.courtRecordCompletedAt || v.philippinesCourtCompletedAt || v.singaporeCourtCompletedAt || v.ukCourtCompletedAt || v.malaysiaCourtCompletedAt || v.safliiCourtCompletedAt || v.passportCompletedAt || v.sapsWantedCompletedAt || v.interpolCompletedAt || v.rednoticeWorldwideCompletedAt || v.date);
+  const reportDate = formatDate(v.completedAt || v.courtRecordCompletedAt || v.philippinesCourtCompletedAt || v.singaporeCourtCompletedAt || v.ukCourtCompletedAt || v.malaysiaCourtCompletedAt || v.safliiCourtCompletedAt || v.eswatiniCourtCompletedAt || v.ghanaCourtCompletedAt || v.passportCompletedAt || v.sapsWantedCompletedAt || v.interpolCompletedAt || v.rednoticeWorldwideCompletedAt || v.date);
   const statusClass = (v.status === "Completed" || v.status === "Verified") ? "status-clear" : (v.status === "Discrepancy" || v.status === "Needs Attention") ? "status-alert" : "status-processing";
   const typeLabel: Record<string, string> = {
     identity: "Identity Verification",
@@ -204,6 +350,8 @@ function generateReportHtml(v: any, orgName: string): string {
     uk_court: "UK Court Records Check",
     malaysia_court: "Malaysia Court Records Check",
     saflii_court: "South African Court (SAFLII) Check",
+    eswatini_court: "Eswatini Court (EswatiniLII) Check",
+    ghana_court: "Ghana Court (GhaLII) Check",
     saps_wanted: "SAPS Wanted Persons Check",
     passport: "Passport Status Verification",
     interpol: "Interpol Wanted Notices Check",
@@ -537,6 +685,8 @@ export async function GET(
     verification.malaysiaCourtStatus === "completed" ||
     verification.philippinesCourtStatus === "completed" ||
     verification.singaporeCourtStatus === "completed" ||
+    verification.eswatiniCourtStatus === "completed" ||
+    verification.ghanaCourtStatus === "completed" ||
     verification.sapsWantedStatus === "completed" ||
     verification.sapsWantedStatus === "cleared_by_attorney" ||
     verification.sapsWantedStatus === "confirmed_wanted" ||

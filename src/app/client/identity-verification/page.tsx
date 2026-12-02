@@ -39,7 +39,7 @@ import { Country, State, City } from "country-state-city";
 import CandidateFillModal from "src/app/components/CandidateFillModal";
 import CourtPersonalDetailsFields, { CourtAddressItem } from "src/app/components/CourtPersonalDetailsFields";
 
-type ServiceType = "identity" | "court_record" | "employment" | "education" | "interpol" | "passport" | "digital_address" | "rednotice_worldwide" | "saflii_court" | "saps_wanted" | "uk_court" | "malaysia_court" | "singapore_court" | "philippines_court";
+type ServiceType = "identity" | "court_record" | "employment" | "education" | "interpol" | "passport" | "digital_address" | "rednotice_worldwide" | "saflii_court" | "saps_wanted" | "uk_court" | "malaysia_court" | "singapore_court" | "philippines_court" | "eswatini_court" | "ghana_court";
 
 const formatSetupUrl = (url?: string) => {
   if (!url) return "";
@@ -852,6 +852,176 @@ function PhilippinesCourtSuccessModal({
   );
 }
 
+function EswatiniCourtSuccessModal({
+  eswCreatedId,
+  eswCandidateName,
+  onCreateAnother,
+  onGoToSummary,
+}: {
+  eswCreatedId: string;
+  eswCandidateName: string;
+  onCreateAnother: () => void;
+  onGoToSummary: () => void;
+}) {
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, []);
+
+  return (
+    <div className="fixed inset-0 bg-slate-400/10 backdrop-blur-md flex items-center justify-center px-3 sm:px-4 z-[99999] animate-fade-in overflow-y-auto">
+      <div className="bg-white border border-[#eaf0e4] rounded-2xl sm:rounded-3xl p-5 sm:p-8 max-w-lg w-full shadow-2xl relative animate-scale-up">
+        <div className="flex flex-col items-center text-center gap-3 sm:gap-4">
+          <div className="w-12 h-12 sm:w-16 sm:h-16 bg-blue-50 border border-blue-200 rounded-full flex items-center justify-center text-blue-700 mb-1 sm:mb-2 animate-bounce-subtle">
+            <Scale className="w-6 h-6 sm:w-8 sm:h-8 text-blue-700" />
+          </div>
+          <h3 className="font-headline-md text-[#181d16] font-bold text-lg sm:text-xl">Eswatini Court Search Initiated!</h3>
+          <p className="font-body-sm text-[#475569] leading-relaxed text-xs sm:text-sm">
+            EswatiniLII judicial database search has been initiated for <strong className="text-[#181d16] font-bold">{eswCandidateName || "the candidate"}</strong>.
+            Querying Supreme Court, High Court, and Industrial Court judgments in the background.
+          </p>
+
+          <div className="w-full mt-1 sm:mt-2 p-3 sm:p-4 bg-[#f0f5ea]/25 border border-[#eaf0e4] rounded-xl sm:rounded-2xl text-left flex flex-col gap-2 shadow-2xs">
+            <div className="flex justify-between items-center text-[11px] sm:text-xs">
+              <span className="text-[#475569] font-semibold">Verification ID</span>
+              <span className="font-mono text-[#181d16] font-bold">{eswCreatedId}</span>
+            </div>
+            <div className="flex justify-between items-center text-[11px] sm:text-xs">
+              <span className="text-[#475569] font-semibold">Status</span>
+              <span className="text-amber-600 font-bold flex items-center gap-1">
+                <div className="w-2 h-2 bg-amber-400 rounded-full animate-pulse"></div>
+                Processing
+              </span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1.5 text-[9px] sm:text-[10px] text-[#64748B]">
+            <Sparkles className="w-3 h-3 text-[#00450e] shrink-0" />
+            <span>You can review the official Eswatini court report immediately or track in Order Summary.</span>
+          </div>
+
+          <div className="flex flex-col gap-2.5 w-full mt-1">
+            <button
+              onClick={() => {
+                window.open(`/client/eswatini-court-report?id=${eswCreatedId}`, "_blank");
+              }}
+              className="w-full py-3 bg-gradient-to-r from-blue-900 to-slate-900 hover:from-blue-950 hover:to-slate-950 text-white rounded-xl font-bold text-xs flex items-center justify-center gap-2 cursor-pointer shadow-md transition-all"
+            >
+              <span>View Official Eswatini Court Report</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </button>
+
+            <div className="grid grid-cols-2 gap-2 sm:gap-3 w-full">
+              <button
+                type="button"
+                onClick={onCreateAnother}
+                className="py-2.5 sm:py-3 border border-[#eaf0e4] rounded-xl font-semibold text-[11px] sm:text-xs text-[#334155] hover:bg-[#f6fbf0] transition-colors cursor-pointer bg-white"
+              >
+                Check Another
+              </button>
+              <button
+                type="button"
+                onClick={onGoToSummary}
+                className="py-2.5 sm:py-3 border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold rounded-xl transition-all cursor-pointer text-xs bg-white"
+              >
+                Go to Summary
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function GhanaCourtSuccessModal({
+  ghcCreatedId,
+  ghcCandidateName,
+  onCreateAnother,
+  onGoToSummary,
+}: {
+  ghcCreatedId: string;
+  ghcCandidateName: string;
+  onCreateAnother: () => void;
+  onGoToSummary: () => void;
+}) {
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, []);
+
+  return (
+    <div className="fixed inset-0 bg-slate-400/10 backdrop-blur-md flex items-center justify-center px-3 sm:px-4 z-[99999] animate-fade-in overflow-y-auto">
+      <div className="bg-white border border-[#eaf0e4] rounded-2xl sm:rounded-3xl p-5 sm:p-8 max-w-lg w-full shadow-2xl relative animate-scale-up">
+        <div className="flex flex-col items-center text-center gap-3 sm:gap-4">
+          <div className="w-12 h-12 sm:w-16 sm:h-16 bg-emerald-50 border border-emerald-200 rounded-full flex items-center justify-center text-emerald-700 mb-1 sm:mb-2 animate-bounce-subtle">
+            <Scale className="w-6 h-6 sm:w-8 sm:h-8 text-emerald-700" />
+          </div>
+          <h3 className="font-headline-md text-[#181d16] font-bold text-lg sm:text-xl">Ghana Court Search Initiated!</h3>
+          <p className="font-body-sm text-[#475569] leading-relaxed text-xs sm:text-sm">
+            GhaLII judicial database search has been initiated for <strong className="text-[#181d16] font-bold">{ghcCandidateName || "the candidate"}</strong>.
+            Querying Supreme Court of Ghana, Court of Appeal, High Court, and Circuit Court judgments in the background.
+          </p>
+
+          <div className="w-full mt-1 sm:mt-2 p-3 sm:p-4 bg-[#f0f5ea]/25 border border-[#eaf0e4] rounded-xl sm:rounded-2xl text-left flex flex-col gap-2 shadow-2xs">
+            <div className="flex justify-between items-center text-[11px] sm:text-xs">
+              <span className="text-[#475569] font-semibold">Verification ID</span>
+              <span className="font-mono text-[#181d16] font-bold">{ghcCreatedId}</span>
+            </div>
+            <div className="flex justify-between items-center text-[11px] sm:text-xs">
+              <span className="text-[#475569] font-semibold">Status</span>
+              <span className="text-amber-600 font-bold flex items-center gap-1">
+                <div className="w-2 h-2 bg-amber-400 rounded-full animate-pulse"></div>
+                Processing
+              </span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1.5 text-[9px] sm:text-[10px] text-[#64748B]">
+            <Sparkles className="w-3 h-3 text-[#00450e] shrink-0" />
+            <span>You can review the official Ghana court report immediately or track in Order Summary.</span>
+          </div>
+
+          <div className="flex flex-col gap-2.5 w-full mt-1">
+            <button
+              onClick={() => {
+                window.open(`/client/ghana-court-report?id=${ghcCreatedId}`, "_blank");
+              }}
+              className="w-full py-3 bg-gradient-to-r from-emerald-900 to-slate-900 hover:from-emerald-950 hover:to-slate-950 text-white rounded-xl font-bold text-xs flex items-center justify-center gap-2 cursor-pointer shadow-md transition-all"
+            >
+              <span>View Official Ghana Court Report</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </button>
+
+            <div className="grid grid-cols-2 gap-2 sm:gap-3 w-full">
+              <button
+                type="button"
+                onClick={onCreateAnother}
+                className="py-2.5 sm:py-3 border border-[#eaf0e4] rounded-xl font-semibold text-[11px] sm:text-xs text-[#334155] hover:bg-[#f6fbf0] transition-colors cursor-pointer bg-white"
+              >
+                Check Another
+              </button>
+              <button
+                type="button"
+                onClick={onGoToSummary}
+                className="py-2.5 sm:py-3 border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold rounded-xl transition-all cursor-pointer text-xs bg-white"
+              >
+                Go to Summary
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function SapsWantedSuccessModal({
   sapsCreatedId,
   candidateName,
@@ -1158,6 +1328,18 @@ function FlowIllustration({ activeService }: { activeService: ServiceType }) {
     dbLabel = "PH Court Docket";
     clientLabel = "Initiate Search";
     candidateLabel = "Station & Provinces";
+  } else if (activeService === "eswatini_court") {
+    primaryColor = "#1d4ed8";
+    secondaryColor = "#3b82f6";
+    dbLabel = "EswatiniLII DB";
+    clientLabel = "Initiate Search";
+    candidateLabel = "Judgments & Details";
+  } else if (activeService === "ghana_court") {
+    primaryColor = "#065f46";
+    secondaryColor = "#059669";
+    dbLabel = "GhaLII DB";
+    clientLabel = "Initiate Search";
+    candidateLabel = "Judgments & Details";
   }
 
   return (
@@ -1321,6 +1503,8 @@ function FlowDiagram({ title, activeService }: { title: string; activeService: S
   else if (activeService === "malaysia_court") colorTheme = "linear-gradient(to right, #065f46, #059669)";
   else if (activeService === "singapore_court") colorTheme = "linear-gradient(to right, #be123c, #fb7185)";
   else if (activeService === "philippines_court") colorTheme = "linear-gradient(to right, #b45309, #f59e0b)";
+  else if (activeService === "eswatini_court") colorTheme = "linear-gradient(to right, #1e40af, #3b82f6)";
+  else if (activeService === "ghana_court") colorTheme = "linear-gradient(to right, #065f46, #059669)";
 
   return (
     <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm relative overflow-hidden transition-all duration-300 hover:shadow-md w-full">
@@ -1346,7 +1530,7 @@ function FlowDiagram({ title, activeService }: { title: string; activeService: S
 export default function IdentityVerification() {
   const router = useRouter();
   const { user, profile } = useAuth();
-  const { addVerification, addEmploymentVerification, addEducationVerification, addCourtRecordVerification, addInterpolVerification, addRednoticeWorldwideVerification, addSafliiCourtVerification, addSapsWantedVerification, addUkCourtVerification, addMalaysiaCourtVerification, addSingaporeCourtVerification, addPhilippinesCourtVerification, addPassportVerification, addDigitalAddressVerification, settings, removeRecentRequestingOrg, organisation } = usePortal();
+  const { addVerification, addEmploymentVerification, addEducationVerification, addCourtRecordVerification, addInterpolVerification, addRednoticeWorldwideVerification, addSafliiCourtVerification, addEswatiniCourtVerification, addGhanaCourtVerification, addSapsWantedVerification, addUkCourtVerification, addMalaysiaCourtVerification, addSingaporeCourtVerification, addPhilippinesCourtVerification, addPassportVerification, addDigitalAddressVerification, settings, removeRecentRequestingOrg, organisation } = usePortal();
 
   const [activeFillModal, setActiveFillModal] = useState<{
     isOpen: boolean;
@@ -1531,6 +1715,52 @@ export default function IdentityVerification() {
   const [phcIdProofFile, setPhcIdProofFile] = useState<string | null>(null);
   const [phcIdProofFileName, setPhcIdProofFileName] = useState("");
 
+  // ─── Eswatini Court Check States ───
+  const [eswCandidateName, setEswCandidateName] = useState("");
+  const [eswCandidateDob, setEswCandidateDob] = useState("");
+  const [eswBirthCity, setEswBirthCity] = useState("");
+  const [eswFatherName, setEswFatherName] = useState("");
+  const [eswMotherName, setEswMotherName] = useState("");
+  const [eswGender, setEswGender] = useState("Not required");
+  const [eswIsMarried, setEswIsMarried] = useState(false);
+  const [eswHusbandName, setEswHusbandName] = useState("");
+  const [eswIdProofType, setEswIdProofType] = useState("");
+  const [eswIdProofNumber, setEswIdProofNumber] = useState("");
+  const [eswAddresses, setEswAddresses] = useState<CourtAddressItem[]>([
+    { address: "", city: "", state: "", stateCode: "", districtCode: "", country: "Eswatini", fromYear: new Date().getFullYear() - 2, toYear: new Date().getFullYear() }
+  ]);
+  const [eswRequestingOrgName, setEswRequestingOrgName] = useState("");
+  const [eswShowOrgDropdown, setEswShowOrgDropdown] = useState(false);
+  const [eswSuccessMsg, setEswSuccessMsg] = useState("");
+  const [eswErrorMsg, setEswErrorMsg] = useState("");
+  const [eswSubmitting, setEswSubmitting] = useState(false);
+  const [eswCreatedId, setEswCreatedId] = useState<string | null>(null);
+  const [eswIdProofFile, setEswIdProofFile] = useState<string | null>(null);
+  const [eswIdProofFileName, setEswIdProofFileName] = useState("");
+
+  // ─── Ghana Court Check States ───
+  const [ghcCandidateName, setGhcCandidateName] = useState("");
+  const [ghcCandidateDob, setGhcCandidateDob] = useState("");
+  const [ghcBirthCity, setGhcBirthCity] = useState("");
+  const [ghcFatherName, setGhcFatherName] = useState("");
+  const [ghcMotherName, setGhcMotherName] = useState("");
+  const [ghcGender, setGhcGender] = useState("Not required");
+  const [ghcIsMarried, setGhcIsMarried] = useState(false);
+  const [ghcHusbandName, setGhcHusbandName] = useState("");
+  const [ghcIdProofType, setGhcIdProofType] = useState("");
+  const [ghcIdProofNumber, setGhcIdProofNumber] = useState("");
+  const [ghcAddresses, setGhcAddresses] = useState<CourtAddressItem[]>([
+    { address: "", city: "", state: "", stateCode: "", districtCode: "", country: "Ghana", fromYear: new Date().getFullYear() - 2, toYear: new Date().getFullYear() }
+  ]);
+  const [ghcRequestingOrgName, setGhcRequestingOrgName] = useState("");
+  const [ghcShowOrgDropdown, setGhcShowOrgDropdown] = useState(false);
+  const [ghcSuccessMsg, setGhcSuccessMsg] = useState("");
+  const [ghcErrorMsg, setGhcErrorMsg] = useState("");
+  const [ghcSubmitting, setGhcSubmitting] = useState(false);
+  const [ghcCreatedId, setGhcCreatedId] = useState<string | null>(null);
+  const [ghcIdProofFile, setGhcIdProofFile] = useState<string | null>(null);
+  const [ghcIdProofFileName, setGhcIdProofFileName] = useState("");
+
   // ─── Interpol 59-Second Loading Screen States ───
   const [interpolLoadingProgress, setInterpolLoadingProgress] = useState(0);
   const [interpolLoadingStage, setInterpolLoadingStage] = useState(0);
@@ -1587,7 +1817,7 @@ export default function IdentityVerification() {
     if (serviceParam && [
       "identity", "court_record", "employment", "education", "interpol",
       "passport", "digital_address", "rednotice_worldwide", "saflii_court",
-      "saps_wanted", "uk_court", "malaysia_court", "singapore_court", "philippines_court"
+      "saps_wanted", "uk_court", "malaysia_court", "singapore_court", "philippines_court", "eswatini_court", "ghana_court"
     ].includes(serviceParam)) {
       setActiveService(serviceParam as ServiceType);
     }
@@ -1742,6 +1972,14 @@ export default function IdentityVerification() {
     org.toLowerCase().includes(phcRequestingOrgName.toLowerCase())
   );
 
+  const eswFilteredOrgs = recentOrgs.filter(org =>
+    org.toLowerCase().includes(eswRequestingOrgName.toLowerCase())
+  );
+
+  const ghcFilteredOrgs = recentOrgs.filter(org =>
+    org.toLowerCase().includes(ghcRequestingOrgName.toLowerCase())
+  );
+
   // ─── Identity Check States (existing) ───
   const [candidateName, setCandidateName] = useState("");
   const [candidateEmail, setCandidateEmail] = useState("");
@@ -1771,7 +2009,6 @@ export default function IdentityVerification() {
   );
 
   // ─── Court Record Check States ───
-  const currentYear = new Date().getFullYear();
   const [crCandidateName, setCrCandidateName] = useState("");
   const [crCandidateDob, setCrCandidateDob] = useState("");
   const [crFatherName, setCrFatherName] = useState("");
@@ -1786,8 +2023,8 @@ export default function IdentityVerification() {
   const [crIdProofFile, setCrIdProofFile] = useState<string | null>(null);
   const [crIdProofFileName, setCrIdProofFileName] = useState("");
   const [crAddresses, setCrAddresses] = useState<
-    Array<{ address: string; city: string; state: string; stateCode: string; districtCode: string; country: string; fromYear: number; toYear: number }>
-  >([{ address: "", city: "", state: "", stateCode: "", districtCode: "", country: "India", fromYear: currentYear - 2, toYear: currentYear }]);
+    Array<{ address: string; city: string; state: string; stateCode: string; districtCode: string; country: string }>
+  >([{ address: "", city: "", state: "", stateCode: "", districtCode: "", country: "India" }]);
   const [crSuccessMsg, setCrSuccessMsg] = useState("");
   const [crErrorMsg, setCrErrorMsg] = useState("");
   const [crCreatedId, setCrCreatedId] = useState<string | null>(null);
@@ -2074,7 +2311,7 @@ export default function IdentityVerification() {
 
   // ─── Court Record Check Handlers ───
   const addAddress = () => {
-    setCrAddresses((prev) => [...prev, { address: "", city: "", state: "", stateCode: "", districtCode: "", country: "India", fromYear: currentYear - 2, toYear: currentYear }]);
+    setCrAddresses((prev) => [...prev, { address: "", city: "", state: "", stateCode: "", districtCode: "", country: "India" }]);
   };
 
   const removeAddress = (index: number) => {
@@ -2134,14 +2371,6 @@ export default function IdentityVerification() {
         setCrErrorMsg(`Address ${i + 1}: District is required`);
         return;
       }
-      if (crAddresses[i].fromYear > crAddresses[i].toYear) {
-        setCrErrorMsg(`Address ${i + 1}: "From Year" must be before or equal to "To Year"`);
-        return;
-      }
-      if (crAddresses[i].toYear - crAddresses[i].fromYear + 1 > 3) {
-        setCrErrorMsg(`Address ${i + 1}: Maximum 3-year search span allowed per address`);
-        return;
-      }
     }
 
     if (!crRequestingOrgName.trim()) {
@@ -2190,7 +2419,7 @@ export default function IdentityVerification() {
         setCrIdProofNumber("");
         setCrIdProofFile(null);
         setCrIdProofFileName("");
-        setCrAddresses([{ address: "", city: "", state: "", stateCode: "", districtCode: "", country: "India", fromYear: currentYear - 2, toYear: currentYear }]);
+        setCrAddresses([{ address: "", city: "", state: "", stateCode: "", districtCode: "", country: "India" }]);
         setCrRequestingOrgName("");
       } else {
         setCrErrorMsg("Failed to initiate court record verification");
@@ -2214,7 +2443,7 @@ export default function IdentityVerification() {
     setCrIdProofNumber("");
     setCrIdProofFile(null);
     setCrIdProofFileName("");
-    setCrAddresses([{ address: "", city: "", state: "", stateCode: "", districtCode: "", country: "India", fromYear: currentYear - 2, toYear: currentYear }]);
+    setCrAddresses([{ address: "", city: "", state: "", stateCode: "", districtCode: "", country: "India" }]);
     setCrRequestingOrgName("");
     setCrErrorMsg("");
     setCrSuccessMsg("");
@@ -3149,6 +3378,204 @@ export default function IdentityVerification() {
     setPhcSuccessMsg("");
   };
 
+  // ─── Eswatini Court Check Handlers ───
+  const handleEswatiniCourtSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setEswErrorMsg("");
+    setEswSuccessMsg("");
+
+    const isSettingsIncomplete = !settings ||
+      !settings.contactFirstName?.trim() ||
+      !settings.contactLastName?.trim() ||
+      !settings.address?.trim() ||
+      !settings.city?.trim() ||
+      !settings.postalCode?.trim();
+
+    if (isSettingsIncomplete) {
+      setEswErrorMsg("Please complete your profile settings before creating requests.");
+      return;
+    }
+
+    if (!eswCandidateName.trim()) {
+      setEswErrorMsg("Candidate Full Name is required.");
+      return;
+    }
+
+    if (eswGender === "Female" && eswIsMarried && !eswHusbandName.trim()) {
+      setEswErrorMsg("Husband's Name is required when the candidate is married");
+      return;
+    }
+
+    if (!eswRequestingOrgName.trim()) {
+      setEswErrorMsg("Requesting ORG Name is required.");
+      return;
+    }
+
+    setEswSubmitting(true);
+    try {
+      const effectiveOrgName = isAdmin ? (orgName || profile?.org_name || "Ozclu") : (profile?.org_name || orgName);
+      const res = await addEswatiniCourtVerification({
+        candidateName: eswCandidateName.trim(),
+        candidateDob: eswCandidateDob.trim(),
+        birthCity: eswBirthCity.trim() || undefined,
+        candidateFatherName: eswFatherName.trim() || undefined,
+        candidateMotherName: eswMotherName.trim() || undefined,
+        candidateIsMarried: eswIsMarried,
+        candidateHusbandName: (eswGender === "Female" && eswIsMarried) ? eswHusbandName.trim() : undefined,
+        gender: eswGender !== "Not required" ? eswGender : undefined,
+        idProofType: eswIdProofType || undefined,
+        idProofNumber: eswIdProofNumber.trim() || undefined,
+        orgName: effectiveOrgName,
+        requestingOrgName: eswRequestingOrgName.trim(),
+        idProofFile: eswIdProofFile,
+        idProofFileName: eswIdProofFileName,
+      });
+
+      if (res && res.success) {
+        setEswSuccessMsg("Eswatini Court check initiated! Querying EswatiniLII judgments database...");
+        setEswCreatedId(res.id);
+        setEswCandidateName("");
+        setEswCandidateDob("");
+        setEswBirthCity("");
+        setEswFatherName("");
+        setEswMotherName("");
+        setEswGender("Not required");
+        setEswIsMarried(false);
+        setEswHusbandName("");
+        setEswIdProofType("");
+        setEswIdProofNumber("");
+        setEswAddresses([{ address: "", city: "", state: "", stateCode: "", districtCode: "", country: "Eswatini", fromYear: new Date().getFullYear() - 2, toYear: new Date().getFullYear() }]);
+        setEswRequestingOrgName("");
+        setEswIdProofFile(null);
+        setEswIdProofFileName("");
+      } else {
+        setEswErrorMsg(res?.error || "Failed to submit Eswatini Court check");
+      }
+    } catch (err: any) {
+      setEswErrorMsg(err?.message || "Failed to submit Eswatini Court check");
+    } finally {
+      setEswSubmitting(false);
+    }
+  };
+
+  const handleEswatiniCourtCancel = () => {
+    setEswCandidateName("");
+    setEswCandidateDob("");
+    setEswBirthCity("");
+    setEswFatherName("");
+    setEswMotherName("");
+    setEswGender("Not required");
+    setEswIsMarried(false);
+    setEswHusbandName("");
+    setEswIdProofType("");
+    setEswIdProofNumber("");
+    setEswAddresses([{ address: "", city: "", state: "", stateCode: "", districtCode: "", country: "Eswatini", fromYear: new Date().getFullYear() - 2, toYear: new Date().getFullYear() }]);
+    setEswRequestingOrgName("");
+    setEswIdProofFile(null);
+    setEswIdProofFileName("");
+    setEswErrorMsg("");
+    setEswSuccessMsg("");
+  };
+
+  // ─── Ghana Court Check Handlers ───
+  const handleGhanaCourtSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setGhcErrorMsg("");
+    setGhcSuccessMsg("");
+
+    const isSettingsIncomplete = !settings ||
+      !settings.contactFirstName?.trim() ||
+      !settings.contactLastName?.trim() ||
+      !settings.address?.trim() ||
+      !settings.city?.trim() ||
+      !settings.postalCode?.trim();
+
+    if (isSettingsIncomplete) {
+      setGhcErrorMsg("Please complete your profile settings before creating requests.");
+      return;
+    }
+
+    if (!ghcCandidateName.trim()) {
+      setGhcErrorMsg("Candidate Full Name is required.");
+      return;
+    }
+
+    if (ghcGender === "Female" && ghcIsMarried && !ghcHusbandName.trim()) {
+      setGhcErrorMsg("Husband's Name is required when the candidate is married");
+      return;
+    }
+
+    if (!ghcRequestingOrgName.trim()) {
+      setGhcErrorMsg("Requesting ORG Name is required.");
+      return;
+    }
+
+    setGhcSubmitting(true);
+    try {
+      const effectiveOrgName = isAdmin ? (orgName || profile?.org_name || "Ozclu") : (profile?.org_name || orgName);
+      const res = await addGhanaCourtVerification({
+        candidateName: ghcCandidateName.trim(),
+        candidateDob: ghcCandidateDob.trim(),
+        birthCity: ghcBirthCity.trim() || undefined,
+        candidateFatherName: ghcFatherName.trim() || undefined,
+        candidateMotherName: ghcMotherName.trim() || undefined,
+        candidateIsMarried: ghcIsMarried,
+        candidateHusbandName: (ghcGender === "Female" && ghcIsMarried) ? ghcHusbandName.trim() : undefined,
+        gender: ghcGender !== "Not required" ? ghcGender : undefined,
+        idProofType: ghcIdProofType || undefined,
+        idProofNumber: ghcIdProofNumber.trim() || undefined,
+        orgName: effectiveOrgName,
+        requestingOrgName: ghcRequestingOrgName.trim(),
+        idProofFile: ghcIdProofFile,
+        idProofFileName: ghcIdProofFileName,
+      });
+
+      if (res && res.success) {
+        setGhcSuccessMsg("Ghana Court check initiated! Querying GhaLII judgments database...");
+        setGhcCreatedId(res.id);
+        setGhcCandidateName("");
+        setGhcCandidateDob("");
+        setGhcBirthCity("");
+        setGhcFatherName("");
+        setGhcMotherName("");
+        setGhcGender("Not required");
+        setGhcIsMarried(false);
+        setGhcHusbandName("");
+        setGhcIdProofType("");
+        setGhcIdProofNumber("");
+        setGhcAddresses([{ address: "", city: "", state: "", stateCode: "", districtCode: "", country: "Ghana", fromYear: new Date().getFullYear() - 2, toYear: new Date().getFullYear() }]);
+        setGhcRequestingOrgName("");
+        setGhcIdProofFile(null);
+        setGhcIdProofFileName("");
+      } else {
+        setGhcErrorMsg(res?.error || "Failed to submit Ghana Court check");
+      }
+    } catch (err: any) {
+      setGhcErrorMsg(err?.message || "Failed to submit Ghana Court check");
+    } finally {
+      setGhcSubmitting(false);
+    }
+  };
+
+  const handleGhanaCourtCancel = () => {
+    setGhcCandidateName("");
+    setGhcCandidateDob("");
+    setGhcBirthCity("");
+    setGhcFatherName("");
+    setGhcMotherName("");
+    setGhcGender("Not required");
+    setGhcIsMarried(false);
+    setGhcHusbandName("");
+    setGhcIdProofType("");
+    setGhcIdProofNumber("");
+    setGhcAddresses([{ address: "", city: "", state: "", stateCode: "", districtCode: "", country: "Ghana", fromYear: new Date().getFullYear() - 2, toYear: new Date().getFullYear() }]);
+    setGhcRequestingOrgName("");
+    setGhcIdProofFile(null);
+    setGhcIdProofFileName("");
+    setGhcErrorMsg("");
+    setGhcSuccessMsg("");
+  };
+
   // ─── Passport Check Handlers ───
   const handlePassportSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -3648,6 +4075,56 @@ export default function IdentityVerification() {
               Philippines Court Check
             </div>
             <div className="text-[11px] text-[#64748B] mt-0.5">Supreme & Regional Trial Courts</div>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          id="tab-eswatini-court"
+          onClick={() => setActiveService("eswatini_court")}
+          className={`flex-1 flex items-center gap-3 p-4 rounded-2xl border-2 transition-all duration-300 cursor-pointer group ${
+            activeService === "eswatini_court"
+              ? "border-[#181d16] bg-white shadow-md"
+              : "border-[#eaf0e4] bg-[#f6fbf0]/50 hover:border-[#d0dbc6] hover:bg-white/80"
+          }`}
+        >
+          <div className={`p-2.5 rounded-xl transition-all ${
+            activeService === "eswatini_court"
+              ? "bg-[#181d16] text-white"
+              : "bg-blue-50 text-blue-800 group-hover:bg-blue-100"
+          }`}>
+            <Scale className="w-5 h-5 text-blue-600" />
+          </div>
+          <div className="text-left">
+            <div className={`font-semibold text-sm ${activeService === "eswatini_court" ? "text-[#181d16]" : "text-[#475569]"}`}>
+              Eswatini Court Check
+            </div>
+            <div className="text-[11px] text-[#64748B] mt-0.5">EswatiniLII Judicial Database</div>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          id="tab-ghana-court"
+          onClick={() => setActiveService("ghana_court")}
+          className={`flex-1 flex items-center gap-3 p-4 rounded-2xl border-2 transition-all duration-300 cursor-pointer group ${
+            activeService === "ghana_court"
+              ? "border-[#181d16] bg-white shadow-md"
+              : "border-[#eaf0e4] bg-[#f6fbf0]/50 hover:border-[#d0dbc6] hover:bg-white/80"
+          }`}
+        >
+          <div className={`p-2.5 rounded-xl transition-all ${
+            activeService === "ghana_court"
+              ? "bg-[#181d16] text-white"
+              : "bg-emerald-50 text-emerald-800 group-hover:bg-emerald-100"
+          }`}>
+            <Scale className="w-5 h-5 text-emerald-700" />
+          </div>
+          <div className="text-left">
+            <div className={`font-semibold text-sm ${activeService === "ghana_court" ? "text-[#181d16]" : "text-[#475569]"}`}>
+              Ghana Court Check
+            </div>
+            <div className="text-[11px] text-[#64748B] mt-0.5">GhaLII Judicial Database</div>
           </div>
         </button>
 
@@ -4551,78 +5028,6 @@ export default function IdentityVerification() {
                           </>
                         );
                       })()}
-
-                      {/* Year Range (FROM → TO) */}
-                      <div className="grid grid-cols-2 gap-3">
-                        <div className="flex flex-col gap-1.5">
-                          <label className="text-[10px] font-bold text-slate-700 uppercase tracking-wider">
-                            From Year *
-                          </label>
-                          <div className="relative">
-                            <select
-                              value={addr.fromYear}
-                              onChange={(e) => {
-                                const newFrom = Number(e.target.value);
-                                setCrAddresses((prev) =>
-                                  prev.map((a, i) => {
-                                    if (i !== index) return a;
-                                    // Auto-adjust toYear if span would exceed 3 years
-                                    const maxTo = Math.min(newFrom + 2, currentYear);
-                                    return { ...a, fromYear: newFrom, toYear: a.toYear > maxTo ? maxTo : (a.toYear < newFrom ? newFrom : a.toYear) };
-                                  })
-                                );
-                              }}
-                              disabled={isSettingsIncomplete}
-                              className={`w-full border border-slate-300 rounded-xl p-3 pr-8 font-body-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-650 transition-all bg-white font-semibold text-sm appearance-none ${
-                                isSettingsIncomplete ? "bg-slate-100 text-slate-500 cursor-not-allowed border-slate-200 opacity-80" : "cursor-pointer"
-                              }`}
-                            >
-                              {Array.from({ length: currentYear - 2015 + 1 }, (_, idx) => currentYear - idx).map((yr) => (
-                                <option key={yr} value={yr}>{yr}</option>
-                              ))}
-                            </select>
-                            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-500">
-                              <ChevronDown className="w-4 h-4" />
-                            </div>
-                          </div>
-                        </div>
-                        <div className="flex flex-col gap-1.5">
-                          <label className="text-[10px] font-bold text-slate-700 uppercase tracking-wider">
-                            To Year *
-                          </label>
-                          <div className="relative">
-                            <select
-                              value={addr.toYear}
-                              onChange={(e) => {
-                                const newTo = Number(e.target.value);
-                                setCrAddresses((prev) =>
-                                  prev.map((a, i) => {
-                                    if (i !== index) return a;
-                                    // Auto-adjust fromYear if span would exceed 3 years
-                                    const minFrom = Math.max(newTo - 2, 2015);
-                                    return { ...a, toYear: newTo, fromYear: a.fromYear < minFrom ? minFrom : (a.fromYear > newTo ? newTo : a.fromYear) };
-                                  })
-                                );
-                              }}
-                              disabled={isSettingsIncomplete}
-                              className={`w-full border border-slate-300 rounded-xl p-3 pr-8 font-body-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-650 transition-all bg-white font-semibold text-sm appearance-none ${
-                                isSettingsIncomplete ? "bg-slate-100 text-slate-500 cursor-not-allowed border-slate-200 opacity-80" : "cursor-pointer"
-                              }`}
-                            >
-                              {Array.from({ length: Math.min(3, currentYear - addr.fromYear + 1) }, (_, idx) => addr.fromYear + idx).map((yr) => (
-                                <option key={yr} value={yr}>{yr}</option>
-                              ))}
-                            </select>
-                            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-500">
-                              <ChevronDown className="w-4 h-4" />
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      {/* Year range hint */}
-                      <p className="text-[9px] text-[#94a3b8] font-medium -mt-1">
-                        Max 3-year span per address · Searching {addr.fromYear} → {addr.toYear} ({addr.toYear - addr.fromYear + 1} year{addr.toYear - addr.fromYear + 1 !== 1 ? "s" : ""})
-                      </p>
                     </div>
                   </div>
                 ))}
@@ -7204,6 +7609,366 @@ export default function IdentityVerification() {
               phcCandidateName={phcCandidateName || "Candidate"}
               onCreateAnother={() => { setPhcCreatedId(null); setPhcSuccessMsg(""); }}
               onGoToSummary={() => { setPhcCreatedId(null); router.push("/client/summary"); }}
+            />,
+            document.body
+          )}
+        </div>
+      )}
+
+      {/* ═══════════════════════════════════════════════════ */}
+      {/* ESWATINI COURT CHECK FORM */}
+      {/* ═══════════════════════════════════════════════════ */}
+      {activeService === "eswatini_court" && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start max-w-6xl w-full">
+          <div className="lg:col-span-6 flex flex-col gap-6 w-full">
+            {/* Form Alerts */}
+            {eswSuccessMsg && !eswCreatedId && (
+              <div className="bg-[#E6F8F3] text-[#00684A] border border-[#A3EAD6] rounded-xl p-4 font-body-sm flex items-center gap-3 max-w-2xl animate-fade-in shadow-2xs">
+                <CheckCircle className="w-5 h-5 text-[#00a877] shrink-0" />
+                <span className="font-semibold">{eswSuccessMsg}</span>
+              </div>
+            )}
+
+            {eswErrorMsg && (
+              <div className="bg-red-50 text-red-800 border border-red-200 rounded-xl p-4 font-body-sm flex items-center gap-3 max-w-2xl animate-fade-in shadow-2xs">
+                <AlertCircle className="w-5 h-5 text-red-600 shrink-0" />
+                <span className="font-semibold">{eswErrorMsg}</span>
+              </div>
+            )}
+
+            {/* Eswatini Court Check Form Card */}
+            <div className="bg-white border border-slate-200 rounded-3xl p-8 shadow-lg relative overflow-hidden transition-all duration-300 hover:shadow-xl w-full">
+              {/* Top gradient line */}
+              <div className="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-blue-800 via-blue-600 to-indigo-500"></div>
+
+              {/* Decorative background shapes */}
+              <div className="absolute -right-12 -bottom-12 w-32 h-32 bg-blue-50/30 rounded-full blur-2xl pointer-events-none"></div>
+              <div className="absolute -left-12 -top-12 w-32 h-32 bg-blue-500/5 rounded-full blur-2xl pointer-events-none"></div>
+
+              <form onSubmit={handleEswatiniCourtSubmit} className="flex flex-col gap-6 mt-2 relative z-10">
+                <div className="flex items-center gap-3 mb-2">
+                  <div className="p-2.5 bg-gradient-to-br from-blue-900 to-slate-900 rounded-xl shadow-md text-white">
+                    <Scale className="w-5 h-5 text-blue-300" />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-slate-800 text-lg leading-tight">Eswatini Court Check</h3>
+                    <p className="text-xs text-slate-500 font-medium mt-0.5">
+                      EswatiniLII Judicial Database • Supreme Court, High Court & Industrial Court
+                    </p>
+                  </div>
+                </div>
+
+                {/* Candidate & Addresses */}
+                <CourtPersonalDetailsFields
+                  candidateName={eswCandidateName}
+                  setCandidateName={setEswCandidateName}
+                  candidateDob={eswCandidateDob}
+                  setCandidateDob={setEswCandidateDob}
+                  fatherName={eswFatherName}
+                  setFatherName={setEswFatherName}
+                  motherName={eswMotherName}
+                  setMotherName={setEswMotherName}
+                  idProofType={eswIdProofType}
+                  setIdProofType={setEswIdProofType}
+                  idProofNumber={eswIdProofNumber}
+                  setIdProofNumber={setEswIdProofNumber}
+                  idProofFileName={eswIdProofFileName}
+                  setIdProofFileName={setEswIdProofFileName}
+                  idProofFile={eswIdProofFile}
+                  setIdProofFile={setEswIdProofFile}
+                  gender={eswGender}
+                  setGender={setEswGender}
+                  isMarried={eswIsMarried}
+                  setIsMarried={setEswIsMarried}
+                  husbandName={eswHusbandName}
+                  setHusbandName={setEswHusbandName}
+                  addresses={eswAddresses}
+                  setAddresses={setEswAddresses}
+                  defaultCountry="Eswatini"
+                  disabled={eswSubmitting}
+                  onError={(msg) => setEswErrorMsg(msg)}
+                  colorTheme="blue"
+                />
+
+                {/* Requesting Organization Name */}
+                <div className="flex flex-col gap-1.5 relative">
+                  <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider font-label-caps flex items-center gap-1">
+                    <span>Requesting Organization Name</span>
+                    <span className="text-rose-500 font-bold">*</span>
+                  </label>
+                  <div className="relative">
+                    <input
+                      type="text"
+                      value={eswRequestingOrgName}
+                      onChange={(e) => {
+                        setEswRequestingOrgName(e.target.value);
+                        setEswShowOrgDropdown(true);
+                      }}
+                      onFocus={() => setEswShowOrgDropdown(true)}
+                      onBlur={() => setTimeout(() => setEswShowOrgDropdown(false), 200)}
+                      placeholder="Enter the organization name requiring the verification"
+                      disabled={eswSubmitting}
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-xs font-semibold text-slate-800 focus:bg-white focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all outline-hidden disabled:opacity-60"
+                      required
+                    />
+                    {settings?.recentRequestingOrgs && settings.recentRequestingOrgs.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setEswShowOrgDropdown(!eswShowOrgDropdown)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                      >
+                        <ChevronDown className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+
+                  {eswShowOrgDropdown && eswFilteredOrgs.length > 0 && (
+                    <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-lg z-50 overflow-hidden max-h-48 overflow-y-auto">
+                      {eswFilteredOrgs.map((org: string, idx: number) => (
+                        <div
+                          key={idx}
+                          onMouseDown={() => {
+                            setEswRequestingOrgName(org);
+                            setEswShowOrgDropdown(false);
+                          }}
+                          className="px-4 py-2.5 text-xs text-slate-700 hover:bg-slate-50 cursor-pointer font-medium flex items-center justify-between border-b border-slate-100 last:border-0"
+                        >
+                          <span>{org}</span>
+                          <span className="text-[10px] text-slate-400">Recent</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Action Buttons */}
+                <div className="pt-2 border-t border-slate-100 flex flex-col gap-3">
+                  <div className="flex gap-3">
+                    <button
+                      type="button"
+                      onClick={handleEswatiniCourtCancel}
+                      disabled={eswSubmitting}
+                      className="flex-1 py-3 border border-slate-200 text-slate-600 rounded-xl font-bold text-xs hover:bg-slate-50 transition-all cursor-pointer"
+                    >
+                      Clear
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={eswSubmitting}
+                      className="flex-2 py-3 bg-gradient-to-r from-blue-950 via-blue-900 to-slate-900 hover:from-black hover:to-blue-950 text-white rounded-xl font-bold text-xs shadow-md hover:shadow-lg transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60"
+                    >
+                      {eswSubmitting ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <span>Searching EswatiniLII Database...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Scale className="w-4 h-4 text-blue-300" />
+                          <span>Run Eswatini Court Check</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div className="lg:col-span-6 w-full lg:sticky lg:top-24">
+            <FlowDiagram 
+              title="Eswatini Court Check Data Flow" 
+              activeService="eswatini_court" 
+            />
+          </div>
+
+          {/* Success Modal for Eswatini Court Check — rendered via Portal */}
+          {eswCreatedId && typeof document !== "undefined" && createPortal(
+            <EswatiniCourtSuccessModal
+              eswCreatedId={eswCreatedId}
+              eswCandidateName={eswCandidateName || "Candidate"}
+              onCreateAnother={() => { setEswCreatedId(null); setEswSuccessMsg(""); }}
+              onGoToSummary={() => { setEswCreatedId(null); router.push("/client/summary"); }}
+            />,
+            document.body
+          )}
+        </div>
+      )}
+
+      {/* ═══════════════════════════════════════════════════ */}
+      {/* GHANA COURT CHECK FORM */}
+      {/* ═══════════════════════════════════════════════════ */}
+      {activeService === "ghana_court" && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start max-w-6xl w-full">
+          <div className="lg:col-span-6 flex flex-col gap-6 w-full">
+            {/* Form Alerts */}
+            {ghcSuccessMsg && !ghcCreatedId && (
+              <div className="bg-[#E6F8F3] text-[#00684A] border border-[#A3EAD6] rounded-xl p-4 font-body-sm flex items-center gap-3 max-w-2xl animate-fade-in shadow-2xs">
+                <CheckCircle className="w-5 h-5 text-[#00a877] shrink-0" />
+                <span className="font-semibold">{ghcSuccessMsg}</span>
+              </div>
+            )}
+
+            {ghcErrorMsg && (
+              <div className="bg-red-50 text-red-800 border border-red-200 rounded-xl p-4 font-body-sm flex items-center gap-3 max-w-2xl animate-fade-in shadow-2xs">
+                <AlertCircle className="w-5 h-5 text-red-600 shrink-0" />
+                <span className="font-semibold">{ghcErrorMsg}</span>
+              </div>
+            )}
+
+            {/* Ghana Court Check Form Card */}
+            <div className="bg-white border border-slate-200 rounded-3xl p-8 shadow-lg relative overflow-hidden transition-all duration-300 hover:shadow-xl w-full">
+              {/* Top gradient line */}
+              <div className="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-emerald-800 via-emerald-600 to-teal-500"></div>
+
+              {/* Decorative background shapes */}
+              <div className="absolute -right-12 -bottom-12 w-32 h-32 bg-emerald-50/40 rounded-full blur-2xl pointer-events-none"></div>
+              <div className="absolute -left-12 -top-12 w-32 h-32 bg-emerald-500/5 rounded-full blur-2xl pointer-events-none"></div>
+
+              <form onSubmit={handleGhanaCourtSubmit} className="flex flex-col gap-6 mt-2 relative z-10">
+                <div className="flex items-center gap-3 mb-2">
+                  <div className="p-2.5 bg-gradient-to-br from-emerald-900 to-slate-900 rounded-xl shadow-md text-white">
+                    <Scale className="w-5 h-5 text-emerald-300" />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-slate-800 text-lg leading-tight">Ghana Court Check</h3>
+                    <p className="text-xs text-slate-500 font-medium mt-0.5">
+                      GhaLII Judicial Database • Supreme Court, Court of Appeal, High Court & Circuit Courts
+                    </p>
+                  </div>
+                </div>
+
+                {/* Candidate & Addresses */}
+                <CourtPersonalDetailsFields
+                  candidateName={ghcCandidateName}
+                  setCandidateName={setGhcCandidateName}
+                  candidateDob={ghcCandidateDob}
+                  setCandidateDob={setGhcCandidateDob}
+                  fatherName={ghcFatherName}
+                  setFatherName={setGhcFatherName}
+                  motherName={ghcMotherName}
+                  setMotherName={setGhcMotherName}
+                  idProofType={ghcIdProofType}
+                  setIdProofType={setGhcIdProofType}
+                  idProofNumber={ghcIdProofNumber}
+                  setIdProofNumber={setGhcIdProofNumber}
+                  idProofFileName={ghcIdProofFileName}
+                  setIdProofFileName={setGhcIdProofFileName}
+                  idProofFile={ghcIdProofFile}
+                  setIdProofFile={setGhcIdProofFile}
+                  gender={ghcGender}
+                  setGender={setGhcGender}
+                  isMarried={ghcIsMarried}
+                  setIsMarried={setGhcIsMarried}
+                  husbandName={ghcHusbandName}
+                  setHusbandName={setGhcHusbandName}
+                  addresses={ghcAddresses}
+                  setAddresses={setGhcAddresses}
+                  defaultCountry="Ghana"
+                  disabled={ghcSubmitting}
+                  onError={(msg) => setGhcErrorMsg(msg)}
+                  colorTheme="emerald"
+                />
+
+                {/* Requesting Organization Name */}
+                <div className="flex flex-col gap-1.5 relative">
+                  <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider font-label-caps flex items-center gap-1">
+                    <span>Requesting Organization Name</span>
+                    <span className="text-rose-500 font-bold">*</span>
+                  </label>
+                  <div className="relative">
+                    <input
+                      type="text"
+                      value={ghcRequestingOrgName}
+                      onChange={(e) => {
+                        setGhcRequestingOrgName(e.target.value);
+                        setGhcShowOrgDropdown(true);
+                      }}
+                      onFocus={() => setGhcShowOrgDropdown(true)}
+                      onBlur={() => setTimeout(() => setGhcShowOrgDropdown(false), 200)}
+                      placeholder="Enter the organization name requiring the verification"
+                      disabled={ghcSubmitting}
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-xs font-semibold text-slate-800 focus:bg-white focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 transition-all outline-hidden disabled:opacity-60"
+                      required
+                    />
+                    {settings?.recentRequestingOrgs && settings.recentRequestingOrgs.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setGhcShowOrgDropdown(!ghcShowOrgDropdown)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                      >
+                        <ChevronDown className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+
+                  {ghcShowOrgDropdown && ghcFilteredOrgs.length > 0 && (
+                    <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-lg z-50 overflow-hidden max-h-48 overflow-y-auto">
+                      {ghcFilteredOrgs.map((org: string, idx: number) => (
+                        <div
+                          key={idx}
+                          onMouseDown={() => {
+                            setGhcRequestingOrgName(org);
+                            setGhcShowOrgDropdown(false);
+                          }}
+                          className="px-4 py-2.5 text-xs text-slate-700 hover:bg-slate-50 cursor-pointer font-medium flex items-center justify-between border-b border-slate-100 last:border-0"
+                        >
+                          <span>{org}</span>
+                          <span className="text-[10px] text-slate-400">Recent</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Action Buttons */}
+                <div className="pt-2 border-t border-slate-100 flex flex-col gap-3">
+                  <div className="flex gap-3">
+                    <button
+                      type="button"
+                      onClick={handleGhanaCourtCancel}
+                      disabled={ghcSubmitting}
+                      className="flex-1 py-3 border border-slate-200 text-slate-600 rounded-xl font-bold text-xs hover:bg-slate-50 transition-all cursor-pointer"
+                    >
+                      Clear
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={ghcSubmitting}
+                      className="flex-2 py-3 bg-gradient-to-r from-emerald-950 via-emerald-900 to-slate-900 hover:from-black hover:to-emerald-950 text-white rounded-xl font-bold text-xs shadow-md hover:shadow-lg transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60"
+                    >
+                      {ghcSubmitting ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <span>Searching GhaLII Database...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Scale className="w-4 h-4 text-emerald-300" />
+                          <span>Run Ghana Court Check</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div className="lg:col-span-6 w-full lg:sticky lg:top-24">
+            <FlowDiagram 
+              title="Ghana Court Check Data Flow" 
+              activeService="ghana_court" 
+            />
+          </div>
+
+          {/* Success Modal for Ghana Court Check — rendered via Portal */}
+          {ghcCreatedId && typeof document !== "undefined" && createPortal(
+            <GhanaCourtSuccessModal
+              ghcCreatedId={ghcCreatedId}
+              ghcCandidateName={ghcCandidateName || "Candidate"}
+              onCreateAnother={() => { setGhcCreatedId(null); setGhcSuccessMsg(""); }}
+              onGoToSummary={() => { setGhcCreatedId(null); router.push("/client/summary"); }}
             />,
             document.body
           )}

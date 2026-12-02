@@ -140,6 +140,10 @@ Send candidate details via `POST` with a JSON payload. Select the check endpoint
   ```json
   { "candidateName": "Sipho Ndlovu", "candidateDob": "1990-07-22" }
   ```
+- **Eswatini Court (EswatiniLII)**: `POST /api/v1/external/verify/eswatini-court`  
+  ```json
+  { "candidateName": "Thabo Dlamini", "candidateDob": "1988-04-12", "birthCity": "Mbabane" }
+  ```
 
 ---
 

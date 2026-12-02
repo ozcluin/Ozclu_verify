@@ -390,6 +390,24 @@ export default function SettingsPage() {
       enabled: (organisation as any)?.philippinesCourtEnabled !== false,
       tat: organisation?.serviceTats?.philippines_court || "24 Hours",
       icon: "gavel"
+    },
+    {
+      key: "eswatini_court",
+      title: "Eswatini Court Check",
+      desc: "Official Eswatini Legal Information Institute (EswatiniLII) Supreme Court, High Court & Industrial Court database search",
+      rate: (organisation as any)?.eswatiniCourtRate ?? 20,
+      enabled: (organisation as any)?.eswatiniCourtEnabled !== false,
+      tat: organisation?.serviceTats?.eswatini_court || "24 Hours",
+      icon: "gavel"
+    },
+    {
+      key: "ghana_court",
+      title: "Ghana Court Check",
+      desc: "Official Ghana Legal Information Institute (GhaLII) Supreme Court, Court of Appeal, High Court & Circuit Court database search",
+      rate: (organisation as any)?.ghanaCourtRate ?? 20,
+      enabled: (organisation as any)?.ghanaCourtEnabled !== false,
+      tat: organisation?.serviceTats?.ghana_court || "24 Hours",
+      icon: "gavel"
     }
   ];
 
@@ -991,6 +1009,8 @@ export default function SettingsPage() {
                 <option value="malaysia_court">Malaysia Court Check</option>
                 <option value="singapore_court">Singapore Court Check</option>
                 <option value="philippines_court">Philippines Court Check</option>
+                <option value="eswatini_court">Eswatini Court Check</option>
+                <option value="ghana_court">Ghana Court Check</option>
               </select>
             </div>
 

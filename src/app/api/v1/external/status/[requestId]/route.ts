@@ -50,6 +50,8 @@ export async function GET(
     verification.malaysiaCourtCompletedAt ||
     verification.philippinesCourtCompletedAt ||
     verification.singaporeCourtCompletedAt ||
+    verification.eswatiniCourtCompletedAt ||
+    verification.ghanaCourtCompletedAt ||
     verification.passportCompletedAt ||
     verification.sapsWantedCompletedAt ||
     verification.interpolCompletedAt ||
@@ -73,6 +75,8 @@ export async function GET(
         verification.malaysiaCourtStatus ||
         verification.philippinesCourtStatus ||
         verification.singaporeCourtStatus ||
+        verification.eswatiniCourtStatus ||
+        verification.ghanaCourtStatus ||
         verification.sapsWantedStatus ||
         verification.passportStatus ||
         verification.status,

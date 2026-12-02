@@ -1786,6 +1786,218 @@ export async function POST(req: NextRequest) {
 
         return NextResponse.json({ success: true, id: finalId });
       }
+      case "addEswatiniCourtVerification": {
+        const {
+          candidateName,
+          candidateDob,
+          birthCity,
+          orgName,
+          requestingOrgName: reqOrgName,
+          candidateFatherName,
+          candidateMotherName,
+          candidateIsMarried,
+          candidateHusbandName,
+          gender,
+          idProofType,
+          idProofNumber,
+        } = payload;
+
+        if (!candidateName?.trim()) {
+          return NextResponse.json({ error: "Candidate name is required" }, { status: 400 });
+        }
+
+        const isAdminSession = sessionOrgName?.toLowerCase() === "ozclu" || sessionOrgName?.toLowerCase() === "admin";
+        const safeOrgName = isAdminSession ? (orgName || sessionOrgName) : (sessionOrgName || orgName);
+
+        const nowTime = new Date();
+        const dd = String(nowTime.getDate()).padStart(2, "0");
+        const mm = String(nowTime.getMonth() + 1).padStart(2, "0");
+        const yy = String(nowTime.getFullYear()).slice(-2);
+        const dateStr = `${dd}${mm}${yy}`;
+        const prefix = `ESW${dateStr}-`;
+
+        const count = await db.collection("verifications").countDocuments({
+          id: { $regex: `^${prefix}` }
+        });
+        const finalId = `${prefix}${String(count + 1).padStart(4, "0")}`;
+
+        const dateFormatted = new Date().toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" });
+
+        await db.collection("verifications").insertOne({
+          id: finalId,
+          name: candidateName.trim(),
+          email: "",
+          orgName: safeOrgName,
+          requestingOrgName: reqOrgName || safeOrgName,
+          date: dateFormatted,
+          status: "Processing",
+          verifier: "System",
+          notes: `eSwatini Court Check initiated. Search in progress...`,
+          type: "eswatini_court",
+          candidateDob: candidateDob || "",
+          birthCity: birthCity?.trim() || "",
+          candidateFatherName: candidateFatherName?.trim() || "",
+          candidateMotherName: candidateMotherName?.trim() || "",
+          candidateIsMarried: !!candidateIsMarried,
+          candidateHusbandName: candidateIsMarried ? (candidateHusbandName?.trim() || "") : "",
+          gender: gender || "",
+          idProofType: idProofType || "",
+          idProofNumber: idProofNumber?.trim() || "",
+          eswatiniCourtStatus: "searching",
+          eswatiniCourtHasRecords: false,
+          eswatiniCourtResults: [],
+          idProofFile: payload.idProofFile || null,
+          idProofFileName: payload.idProofFileName || "",
+          eswatiniCourtCompletedAt: null,
+          source: "portal",
+          createdAt: new Date().toISOString()
+        });
+
+        if (reqOrgName && reqOrgName.trim()) {
+          await db.collection("settings").updateOne(
+            { companyName: safeOrgName },
+            { $addToSet: { recentRequestingOrgs: reqOrgName.trim() } },
+            { upsert: true }
+          );
+        }
+
+        await logAuditEvent(db, {
+          actorUserId: user.id,
+          actorEmail: user.email,
+          actorRole: user.role,
+          portal: "client",
+          action: "eswatini_court_verification_created",
+          targetType: "verification",
+          targetId: finalId,
+          ip,
+          userAgent,
+          outcome: "success"
+        });
+
+        // Fire-and-forget: trigger eSwatini search in background
+        const baseUrl = req.nextUrl.origin || process.env.NEXTAUTH_URL || "http://localhost:3000";
+        fetch(`${baseUrl}/api/eswatini-search`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-internal-api-key": process.env.NEXTAUTH_SECRET || "",
+          },
+          body: JSON.stringify({
+            verificationId: finalId,
+            candidateName: candidateName.trim(),
+          }),
+        }).catch((err) => {
+          console.error(`[ESWATINI] Failed to trigger search for ${finalId}:`, err.message);
+        });
+
+        return NextResponse.json({ success: true, id: finalId });
+      }
+      case "addGhanaCourtVerification": {
+        const {
+          candidateName,
+          candidateDob,
+          birthCity,
+          orgName,
+          requestingOrgName: reqOrgName,
+          candidateFatherName,
+          candidateMotherName,
+          candidateIsMarried,
+          candidateHusbandName,
+          gender,
+          idProofType,
+          idProofNumber,
+        } = payload;
+
+        if (!candidateName?.trim()) {
+          return NextResponse.json({ error: "Candidate name is required" }, { status: 400 });
+        }
+
+        const isAdminSession = sessionOrgName?.toLowerCase() === "ozclu" || sessionOrgName?.toLowerCase() === "admin";
+        const safeOrgName = isAdminSession ? (orgName || sessionOrgName) : (sessionOrgName || orgName);
+
+        const nowTime = new Date();
+        const dd = String(nowTime.getDate()).padStart(2, "0");
+        const mm = String(nowTime.getMonth() + 1).padStart(2, "0");
+        const yy = String(nowTime.getFullYear()).slice(-2);
+        const dateStr = `${dd}${mm}${yy}`;
+        const prefix = `GHA${dateStr}-`;
+
+        const count = await db.collection("verifications").countDocuments({
+          id: { $regex: `^${prefix}` }
+        });
+        const finalId = `${prefix}${String(count + 1).padStart(4, "0")}`;
+
+        const dateFormatted = new Date().toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" });
+
+        await db.collection("verifications").insertOne({
+          id: finalId,
+          name: candidateName.trim(),
+          email: "",
+          orgName: safeOrgName,
+          requestingOrgName: reqOrgName || safeOrgName,
+          date: dateFormatted,
+          status: "Processing",
+          verifier: "System",
+          notes: `Ghana Court Check initiated. Search in progress...`,
+          type: "ghana_court",
+          candidateDob: candidateDob || "",
+          birthCity: birthCity?.trim() || "",
+          candidateFatherName: candidateFatherName?.trim() || "",
+          candidateMotherName: candidateMotherName?.trim() || "",
+          candidateIsMarried: !!candidateIsMarried,
+          candidateHusbandName: candidateIsMarried ? (candidateHusbandName?.trim() || "") : "",
+          gender: gender || "",
+          idProofType: idProofType || "",
+          idProofNumber: idProofNumber?.trim() || "",
+          ghanaCourtStatus: "searching",
+          ghanaCourtHasRecords: false,
+          ghanaCourtResults: [],
+          idProofFile: payload.idProofFile || null,
+          idProofFileName: payload.idProofFileName || "",
+          ghanaCourtCompletedAt: null,
+          source: "portal",
+          createdAt: new Date().toISOString()
+        });
+
+        if (reqOrgName && reqOrgName.trim()) {
+          await db.collection("settings").updateOne(
+            { companyName: safeOrgName },
+            { $addToSet: { recentRequestingOrgs: reqOrgName.trim() } },
+            { upsert: true }
+          );
+        }
+
+        await logAuditEvent(db, {
+          actorUserId: user.id,
+          actorEmail: user.email,
+          actorRole: user.role,
+          portal: "client",
+          action: "ghana_court_verification_created",
+          targetType: "verification",
+          targetId: finalId,
+          ip,
+          userAgent,
+          outcome: "success"
+        });
+
+        // Fire-and-forget: trigger Ghana search in background
+        const baseUrl = req.nextUrl.origin || process.env.NEXTAUTH_URL || "http://localhost:3000";
+        fetch(`${baseUrl}/api/ghana-search`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-internal-api-key": process.env.NEXTAUTH_SECRET || "",
+          },
+          body: JSON.stringify({
+            verificationId: finalId,
+            candidateName: candidateName.trim(),
+          }),
+        }).catch((err) => {
+          console.error(`[GHANA] Failed to trigger search for ${finalId}:`, err.message);
+        });
+
+        return NextResponse.json({ success: true, id: finalId });
+      }
       case "addUkCourtVerification": {
         const {
           candidateName,

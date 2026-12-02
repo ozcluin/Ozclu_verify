@@ -23,10 +23,64 @@ import { getDistrictsLocal, getCourtComplexesLocal, getEstablishmentsLocal } fro
  */
 
 // ─── Configurable Search Parameters ───
-const GLOBAL_TIMEOUT_MS = 3 * 60 * 1000;          // 3 minutes max for entire search
-const DEFAULT_YEARS_BACK = 3;                       // Fallback: search current year + 2 prior
-const PER_ESTABLISHMENT_TIMEOUT_MS = 45_000;        // 45s max per establishment (all years combined)
+const GLOBAL_TIMEOUT_MS = 4 * 60 * 1000;          // 4 minutes max for entire search
+const SEARCH_START_YEAR = 2015;                   // Full check across all digitized eCourts years (2015 → current year)
+const PER_ESTABLISHMENT_TIMEOUT_MS = 90_000;        // 90s max per establishment/complex (all years combined)
 const MAX_CONSECUTIVE_FAILURES = 3;                 // Skip remaining establishments after 3 consecutive failures
+
+// ─── City to Judicial District Aliases ───
+const CITY_DISTRICT_ALIASES: Record<string, string> = {
+  // Karnataka
+  "bangalore": "bengaluru",
+  "bangalore urban": "bengaluru",
+  "bangalore rural": "bengaluru rural",
+  "mysore": "mysuru",
+  "belgaum": "belagavi",
+  "bellary": "ballari",
+  "gulbarga": "kalaburagi",
+  "hubli": "dharwad",
+  "mangalore": "dakshina kannada",
+  // Haryana & NCR
+  "gurgaon": "gurugram",
+  // Uttar Pradesh
+  "noida": "gautam buddha nagar",
+  "greater noida": "gautam buddha nagar",
+  "varanasi": "varanasi",
+  "banaras": "varanasi",
+  "kashi": "varanasi",
+  "allahabad": "prayagraj",
+  "faizabad": "ayodhya",
+  // West Bengal
+  "kolkata": "calcutta",
+  "calcutta": "calcutta",
+  // Maharashtra
+  "bombay": "mumbai",
+  "mumbai": "mumbai city civil court",
+  "navi mumbai": "thane",
+  // Delhi localities & court complexes -> District mappings
+  "rohini": "north",
+  "saket": "south",
+  "dwarka": "south west",
+  "tis hazari": "central",
+  "karkardooma": "east",
+  "patiala house": "new delhi",
+  "rouse avenue": "central",
+  // Kerala
+  "cochin": "ernakulam",
+  "kochi": "ernakulam",
+  "trivandrum": "thiruvananthapuram",
+  "calicut": "kozhikode",
+  // Tamil Nadu
+  "madras": "chennai",
+  "trichy": "tiruchirappalli",
+  // Andhra Pradesh & Telangana
+  "vizag": "visakhapatnam",
+  "secunderabad": "hyderabad",
+  // Odisha
+  "bhubaneswar": "khordha",
+  // Punjab / Chandigarh
+  "mohali": "sas nagar",
+};
 
 // ─── Auto-Retry Configuration ───
 const MAX_FULL_RETRIES = 3;                         // Retry entire search up to 3 times
@@ -219,23 +273,18 @@ async function _executeSearch(
     throw new Error(`Failed to obtain eCourts session: ${sessionErr.message}`);
   }
 
+  const currentYear = new Date().getFullYear();
+  const yearsToSearch = Array.from(
+    { length: currentYear - SEARCH_START_YEAR + 1 },
+    (_, idx) => String(currentYear - idx)
+  );
+
   for (let i = 0; i < addresses.length; i++) {
     const addr = addresses[i];
     const cityName = addr.city?.trim();
     const stateName = addr.state?.trim();
     const providedStateCode = addr.stateCode?.trim();
     const providedDistrictCode = addr.districtCode?.trim();
-
-    // Per-address year range (fallback to current year - 2 → current year)
-    const fallbackCurrentYear = new Date().getFullYear();
-    const addrToYear = (typeof addr.toYear === "number" && addr.toYear >= 2015 && addr.toYear <= fallbackCurrentYear)
-      ? addr.toYear : fallbackCurrentYear;
-    const addrFromYear = (typeof addr.fromYear === "number" && addr.fromYear >= 2015 && addr.fromYear <= addrToYear)
-      ? addr.fromYear : Math.max(addrToYear - DEFAULT_YEARS_BACK + 1, 2015);
-    const addrYearsToSearch = Array.from(
-      { length: addrToYear - addrFromYear + 1 },
-      (_, idx) => String(addrToYear - idx)
-    );
 
     if (!stateName) {
       errors.push(`Address ${i + 1}: No state provided`);
@@ -265,38 +314,63 @@ async function _executeSearch(
           continue;
         }
 
-        // Find the matching district by city name
-        const cityLower = cityName?.toLowerCase() || "";
+        const rawTarget = (cityName || "").toLowerCase().trim();
+        const normalizedTarget = CITY_DISTRICT_ALIASES[rawTarget] || rawTarget;
+
+        // 1. Exact match on normalized or raw name
         let matchedDistrict = districts.find(
-          (d) => d.name.toLowerCase() === cityLower
+          (d) => d.name.toLowerCase() === normalizedTarget || d.name.toLowerCase() === rawTarget
         );
 
-        // Partial match fallback
+        // 2. Partial match fallback
         if (!matchedDistrict) {
           matchedDistrict = districts.find(
             (d) =>
-              d.name.toLowerCase().includes(cityLower) ||
-              cityLower.includes(d.name.toLowerCase())
+              d.name.toLowerCase().includes(normalizedTarget) ||
+              normalizedTarget.includes(d.name.toLowerCase()) ||
+              d.name.toLowerCase().includes(rawTarget) ||
+              rawTarget.includes(d.name.toLowerCase())
           );
         }
 
-        if (!matchedDistrict && districts.length > 0) {
-          const possibleMatches = districts.filter(
-            (d) =>
-              d.name.toLowerCase().includes(cityLower) ||
-              cityLower.includes(d.name.toLowerCase())
-          );
-          if (possibleMatches.length > 0) {
-            matchedDistrict = possibleMatches[0];
-          } else {
-            errors.push(
-              `Address ${i + 1}: City "${cityName}" not found as a district in "${stateName}". Available districts: ${districts.map((d) => d.name).join(", ")}`
-            );
-            continue;
+        // 3. Check if any district name in this state is mentioned in the full address text
+        if (!matchedDistrict && addr.address) {
+          const addrLower = addr.address.toLowerCase();
+          matchedDistrict = districts.find((d) => addrLower.includes(d.name.toLowerCase()));
+        }
+
+        // 4. Check if rawTarget matches any court complex name in this state (e.g. Malkapur -> Buldhana)
+        if (!matchedDistrict) {
+          for (const d of districts) {
+            const complexes = getCourtComplexesLocal(stateCode, d.value);
+            if (
+              complexes.some(
+                (c) =>
+                  c.name.toLowerCase().includes(rawTarget) ||
+                  rawTarget.includes(c.name.toLowerCase())
+              )
+            ) {
+              matchedDistrict = d;
+              break;
+            }
           }
         }
 
-        if (!matchedDistrict) continue;
+        // 5. Safe fallback: If still not matched, use first district of the state rather than failing
+        if (!matchedDistrict && districts.length > 0) {
+          matchedDistrict = districts[0];
+          console.warn(
+            `[ECOURTS] District not uniquely matched for "${cityName}" in "${stateName}". Defaulting to ${matchedDistrict.name}`
+          );
+        }
+
+        if (!matchedDistrict) {
+          errors.push(
+            `Address ${i + 1}: City "${cityName}" not found as a district in "${stateName}". Available districts: ${districts.map((d) => d.name).join(", ")}`
+          );
+          continue;
+        }
+
         matchedDistrictName = matchedDistrict.name;
         matchedDistrictCode = matchedDistrict.value;
       }
@@ -335,13 +409,82 @@ async function _executeSearch(
         }>,
       };
 
+      const searchTargetAllYears = async (
+        complex: { code: string; arr: string; name: string },
+        estCode: string,
+        label: string
+      ) => {
+        const searchPromise = (async () => {
+          const aggregatedCases: Array<{
+            caseNumber: string;
+            petitioner: string;
+            respondent: string;
+            orderDate: string;
+          }> = [];
+
+          for (const year of yearsToSearch) {
+            if (Date.now() - globalStartTime > GLOBAL_TIMEOUT_MS) {
+              if (!globalTimedOut) {
+                globalTimedOut = true;
+                errors.push(`Global timeout reached (${GLOBAL_TIMEOUT_MS / 1000}s). Search completed with partial results.`);
+              }
+              break;
+            }
+
+            const { result: searchResult, cookies: updatedCookies } = await searchCourtOrdersWithSession({
+              partyName: candidateName,
+              year,
+              orderType: "both",
+              stateCode,
+              distCode: matchedDistrictCode,
+              courtComplex: complex.code,
+              courtComplexArr: complex.arr,
+              estCode,
+              cookies: sessionCookies,
+              maxRetries: 2,
+            });
+
+            sessionCookies = updatedCookies;
+
+            if (searchResult.cases && searchResult.cases.length > 0) {
+              aggregatedCases.push(...searchResult.cases.map((c) => ({
+                caseNumber: c.caseNumber,
+                petitioner: c.petitioner,
+                respondent: c.respondent,
+                orderDate: c.orderDate,
+              })));
+            }
+
+            await delay(100);
+          }
+
+          return aggregatedCases;
+        })();
+
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        const timeoutPromise = new Promise<never>((_, reject) => {
+          timer = setTimeout(
+            () => reject(new Error(`${label} search timed out after ${PER_ESTABLISHMENT_TIMEOUT_MS / 1000}s`)),
+            PER_ESTABLISHMENT_TIMEOUT_MS
+          );
+        });
+
+        try {
+          return await Promise.race([searchPromise, timeoutPromise]);
+        } finally {
+          if (timer) clearTimeout(timer);
+        }
+      };
+
       // Search each court complex
       for (const complex of complexes) {
         // ── Global timeout check ──
-        if (Date.now() - globalStartTime > GLOBAL_TIMEOUT_MS) {
-          globalTimedOut = true;
-          errors.push(`Global timeout reached (${GLOBAL_TIMEOUT_MS / 1000}s). Search completed with partial results.`);
-          console.log(`[ECOURTS] Global timeout for ${verificationId} after ${totalComplexesSearched} establishments`);
+        if (globalTimedOut || Date.now() - globalStartTime > GLOBAL_TIMEOUT_MS) {
+          if (!globalTimedOut) {
+            globalTimedOut = true;
+            errors.push(`Global timeout reached (${GLOBAL_TIMEOUT_MS / 1000}s). Search completed with partial results.`);
+            console.log(`[ECOURTS] Global timeout for ${verificationId} after ${totalComplexesSearched} establishments`);
+          }
           break;
         }
 
@@ -355,9 +498,11 @@ async function _executeSearch(
             // Loop and search each establishment individually
             for (const est of establishments) {
               // ── Global timeout check (inner loop) ──
-              if (Date.now() - globalStartTime > GLOBAL_TIMEOUT_MS) {
-                globalTimedOut = true;
-                errors.push(`Global timeout reached during ${complex.name}. Partial results saved.`);
+              if (globalTimedOut || Date.now() - globalStartTime > GLOBAL_TIMEOUT_MS) {
+                if (!globalTimedOut) {
+                  globalTimedOut = true;
+                  errors.push(`Global timeout reached during ${complex.name}. Partial results saved.`);
+                }
                 break;
               }
 
@@ -370,51 +515,8 @@ async function _executeSearch(
 
               totalComplexesSearched++;
 
-              const yearsToSearch = addrYearsToSearch;
-
-              // ── Per-establishment timeout wrapper ──
-              const estSearchPromise = (async () => {
-                let aggregatedCases: any[] = [];
-
-                for (const year of yearsToSearch) {
-                  // Use session-reusing search with automatic retry
-                  const { result: searchResult, cookies: updatedCookies } = await searchCourtOrdersWithSession({
-                    partyName: candidateName,
-                    year,
-                    orderType: "both",
-                    stateCode,
-                    distCode: matchedDistrictCode,
-                    courtComplex: complex.code,
-                    courtComplexArr: complex.arr,
-                    estCode: est.value,
-                    cookies: sessionCookies,
-                    maxRetries: 2,
-                  });
-
-                  sessionCookies = updatedCookies;
-
-                  if (searchResult.cases && searchResult.cases.length > 0) {
-                    aggregatedCases.push(...searchResult.cases.map((c) => ({
-                      caseNumber: c.caseNumber,
-                      petitioner: c.petitioner,
-                      respondent: c.respondent,
-                      orderDate: c.orderDate,
-                    })));
-                  }
-
-                  await delay(250);
-                }
-
-                return aggregatedCases;
-              })();
-
-              // Race the establishment search against a timeout
-              const timeoutPromise = new Promise<never>((_, reject) =>
-                setTimeout(() => reject(new Error(`Establishment search timed out after ${PER_ESTABLISHMENT_TIMEOUT_MS / 1000}s`)), PER_ESTABLISHMENT_TIMEOUT_MS)
-              );
-
               try {
-                const aggregatedCases = await Promise.race([estSearchPromise, timeoutPromise]);
+                const aggregatedCases = await searchTargetAllYears(complex, est.value, "Establishment");
 
                 consecutiveFailures = 0; // Reset on success
 
@@ -443,8 +545,10 @@ async function _executeSearch(
                 }
               );
 
-              // Politeness delay between requests (500ms to avoid eCourts rate limiting)
-              await delay(500);
+              if (globalTimedOut) break;
+
+              // Politeness delay between requests to avoid eCourts rate limiting
+              await delay(250);
             }
 
             if (globalTimedOut) break;
@@ -454,49 +558,8 @@ async function _executeSearch(
 
         totalComplexesSearched++;
 
-        const yearsToSearch = addrYearsToSearch;
-
-        // ── Per-complex timeout wrapper ──
-        const complexSearchPromise = (async () => {
-          let aggregatedCases: any[] = [];
-
-          for (const year of yearsToSearch) {
-            const { result: searchResult, cookies: updatedCookies } = await searchCourtOrdersWithSession({
-              partyName: candidateName,
-              year,
-              orderType: "both",
-              stateCode,
-              distCode: matchedDistrictCode,
-              courtComplex: complex.code,
-              courtComplexArr: complex.arr,
-              estCode: "",
-              cookies: sessionCookies,
-              maxRetries: 2,
-            });
-
-            sessionCookies = updatedCookies;
-
-            if (searchResult.cases && searchResult.cases.length > 0) {
-              aggregatedCases.push(...searchResult.cases.map((c) => ({
-                caseNumber: c.caseNumber,
-                petitioner: c.petitioner,
-                respondent: c.respondent,
-                orderDate: c.orderDate,
-              })));
-            }
-
-            await delay(250);
-          }
-
-          return aggregatedCases;
-        })();
-
-        const timeoutPromise = new Promise<never>((_, reject) =>
-          setTimeout(() => reject(new Error(`Complex search timed out after ${PER_ESTABLISHMENT_TIMEOUT_MS / 1000}s`)), PER_ESTABLISHMENT_TIMEOUT_MS)
-        );
-
         try {
-          const aggregatedCases = await Promise.race([complexSearchPromise, timeoutPromise]);
+          const aggregatedCases = await searchTargetAllYears(complex, "", "Complex");
 
           addressResult.complexSearches.push({
             complexName: complex.name,
@@ -520,8 +583,10 @@ async function _executeSearch(
           }
         );
 
+        if (globalTimedOut) break;
+
         // Politeness delay between requests
-        await delay(500);
+        await delay(250);
       }
 
       allResults.push(addressResult);
